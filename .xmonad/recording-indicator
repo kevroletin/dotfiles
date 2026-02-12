@@ -1,0 +1,31 @@
+#!/usr/bin/env nu
+
+let pid_file = $"($env.HOME)/.local/share/dotfiles/recorder/pid"
+
+def spawn_indicator [] {
+  job spawn {
+    loop {
+      print " "
+      sleep 2sec
+      print " "
+      sleep 2sec
+    }
+    ignore
+  }
+}
+
+(watch -q $"($env.HOME)/.local/share/dotfiles/recorder/")
+| where path == $pid_file
+| prepend {operation: Init}
+| each { |update|
+  if ($update.operation == Init) {
+    if ($pid_file | path exists) {
+      spawn_indicator
+    }
+  } else if ($update.operation == Create) {
+    spawn_indicator
+  } else {
+    job list | get id | each { job kill $in }
+    print ""
+  }
+}

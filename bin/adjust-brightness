@@ -35,7 +35,7 @@ def "main set" [value] {
   set_value value
 }
 
-def "main monitor" [] {
+def "main indicator" [] {
   let f = {
     let $curr = open $backlight_path | into int
     let x = (($curr * 100 / $max_val) | into int)

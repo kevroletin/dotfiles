@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-~/bin/screen-recording-stop
+try { ~/bin/screen-recording-stop }
 
 mkdir $"($env.HOME)/Videos/recordings"
 cd $"($env.HOME)/Videos/recordings"
@@ -12,7 +12,7 @@ let audio_sources = (
   (pactl list sources | parse "{_}Name:{name}" | get name | str trim | each { $"o\t($in)" } )
 )
 
-let res = $audio_sources | to text | rofi -dmenu -p "Audio source" -i | parse "{_}\t{res}" | get res
+let res = $audio_sources | to text | rofi -dmenu -p "Audio source" -i | parse "{_}\t{res}" | get res | first
 
 if ($res | is-empty) {
   exit 1
@@ -49,7 +49,7 @@ let cmd = $params | str join " "
 let script = $"#!/bin/sh
 
 nohup ($cmd) &
-echo $! > /tmp/screen_capture_pid
+echo $! > ($env.HOME)/.local/share/dotfiles/recorder/pid
 notify-send 'Screen recording started'
 "
 

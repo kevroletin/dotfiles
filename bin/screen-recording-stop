@@ -1,8 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env nu
 
-if [ -f '/tmp/screen_capture_pid' ]; then
-  JOB_PID=$(cat '/tmp/screen_capture_pid')
-  kill $JOB_PID
-  rm -f /tmp/screen_capture_pid
+let pid_file = ($env.HOME)/.local/share/dotfiles/recorder/pid
+if ($pid_file | path exists) {
+  let pid = open $pid_file | into int
+  kill $pid
+  rm $pid_file
   notify-send "Screen capture stopped"
-fi
+}
