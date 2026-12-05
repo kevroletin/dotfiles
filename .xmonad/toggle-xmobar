@@ -1,0 +1,7 @@
+#!/usr/bin/env nu
+
+if (^systemctl --user status xmobar.service | str contains "Active: active") {
+  systemctl --user stop xmobar.service
+} else {
+  systemctl --user start xmobar.service
+}

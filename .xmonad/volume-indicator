@@ -1,0 +1,93 @@
+#!/usr/bin/env nu
+
+# def "main monitor" [] {
+#   let f = {
+#     let $curr = open $backlight_path | into int
+#     let x = (($curr * 100 / $max_val) | into int)
+#     if $x < 20 {
+#       print $"󰃜 ($x)"
+#     } else if $x < 80 {
+#       print $"󰃟 ($x)"
+#     } else if $x == 100 {
+#       print " 100"
+#     } else {
+#       print $"󰃞 ($x)"
+#     }
+#     let ts = date now
+#     $ts | job send 0
+#     job spawn {
+#       sleep 5sec
+#       $ts | job send 0
+#     }
+#     ignore
+#   }
+#   job spawn {
+#     watch -q $backlight_path | each $f
+#   }
+#
+#   mut $max = (date now)
+#   do $f
+#   loop {
+#     let x = job recv
+#     if ($x == $max) {
+#       if ((open $backlight_path | into int) == $max_val) {
+#         print 
+#       } else {
+#         print ""
+#       }
+#     } else if ($x > $max) {
+#       $max = $x
+#     }
+#   }
+# }
+#
+def read_volume [] {
+  pactl get-sink-volume @DEFAULT_SINK@  | parse --regex '((?<res>\d+)%)' | get res | into int | math avg | into int
+}
+
+def indicator [] {
+  let value = $in
+  let icons = [ {e:  f: }
+                {e:  f: }
+                {e:  f: }
+                {e:  f: } ]
+  for $i in 0..3 {
+    let lb = ($i * 25)
+    let ub = (($i + 1) * 25)
+    if $value > $lb {
+      print -n ($icons | get $i | get f)
+    } else {
+      print -n ($icons | get $i | get e)
+    }
+  }
+  print $value
+}
+
+def f [] {
+  read_volume | indicator
+
+  let ts = date now
+  job spawn {
+    sleep 5sec
+    $ts | job send 0
+  }
+  $ts | job send 0
+  ignore
+}
+
+job spawn {
+  watch -q "~/.local/share/dotfiles/volume-indicator-wakeup" {
+    f
+  }
+}
+
+mut $max = (date now)
+f
+loop {
+  let x = job recv
+  if ($x == $max) {
+    print ""
+  } else if ($x > $max) {
+    $max = $x
+  }
+}

@@ -1,0 +1,70 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.1.
+--
+-- see: https://github.com/sol/hpack
+
+name:           dotfiles
+version:        0.0.0
+build-type:     Simple
+
+library
+  exposed-modules:
+      MarkEwmhFullscreen
+      MaximizeFocused
+      MyNoBorders
+  other-modules:
+      Paths_dotfiles
+  hs-source-dirs:
+      src
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields
+  build-depends:
+      Clipboard
+    , X11
+    , base >=4.7 && <5
+    , containers
+    , directory
+    , filepath
+    , text
+    , xmonad
+    , xmonad-contrib
+  default-language: Haskell2010
+
+executable xmonad
+  main-is: xmonad.hs
+  other-modules:
+      Paths_dotfiles
+  hs-source-dirs:
+      ./
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      Clipboard
+    , X11
+    , base >=4.7 && <5
+    , containers
+    , directory
+    , dotfiles
+    , filepath
+    , text
+    , xmonad
+    , xmonad-contrib
+  default-language: Haskell2010
+
+executable xmonadctl
+  main-is: xmonadctl.hs
+  other-modules:
+      Paths_dotfiles
+  hs-source-dirs:
+      bin
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      Clipboard
+    , X11
+    , base >=4.7 && <5
+    , containers
+    , directory
+    , filepath
+    , text
+    , xmonad
+    , xmonad-contrib
+  default-language: Haskell2010

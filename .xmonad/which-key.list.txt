@@ -1,0 +1,107 @@
+aV	adjust > volume (pamix)
+av	adjust > volume
+ao	adjust > opacity
+awo	adjust > window > opacity
+aws	adjust > window > size
+aww	adjust > window > width
+awh	adjust > window > height
+ag	adjust > gaps
+ab	adjust > brightness
+cc	configure/connect > wifi
+ce	configure/connect > earphones
+cE	configure/connect > disconnect earphones
+cws	configure/connect > wacom Tablet > small
+cww	configure/connect > wacom Tablet > full
+ct	configure/connect > tunnel
+cv	configure/connect > vpn
+cV	configure/connect > Update configs
+cl	configure/connect > language
+db	decrease > brightness
+dg	decrease > gaps
+do	decrease > opacity
+dv	decrease > volume
+dws	decrease > window > size
+dww	decrease > window > width
+dwh	decrease > window > height
+ib	increase > brightness
+ig	increase > gaps
+io	increase > opacity
+iv	increase > volume
+iws	increase > window > size
+iww	increase > window > width
+iwh	increase > window > height
+ll	layout > next
+lm	layout > maximized with gaps
+lM	layout > Maximized
+lt	layout > tiling
+lT	layout > toggle float
+le	layout > enlarge (maximize focused)
+lf	layout > float
+lg1	layout > gaps > size 1
+lg2	layout > gaps > size 2
+lg3	layout > gaps > size 3
+lg4	layout > gaps > size 4
+lg5	layout > gaps > size 5
+lgt	layout > gaps > toggle
+lgi	layout > gaps > increase
+lgd	layout > gaps > decrease
+sd	style > dark
+sD	style > late-dark
+sl	style > light
+sL	style > early-light
+se	style > evening
+ss	style > auto
+st	style > toggle
+sw	style > wallpaper
+so1	style > opacity > preset 1
+so2	style > opacity > preset 2
+so3	style > opacity > preset 3
+so4	style > opacity > preset 4
+so5	style > opacity > preset 5
+so6	style > opacity > preset 1
+so7	style > opacity > preset 2
+so8	style > opacity > preset 3
+so9	style > opacity > preset 4
+so0	style > opacity > preset 5
+sot	style > opacity > toggle
+oM	open > music
+om	open > music
+oD	open > downloads
+od	open > downloads
+oP	open > pictures
+op	open > pictures
+oV	open > videos
+ov	open > videos
+oC	open > documents
+oc	open > documents
+oR	open > screen recordings
+or	open > screen recordings
+oS	open > screenshots
+os	open > screenshots
+ow	open > workspace
+oW	open > edit workspaces
+two	toggle > window > opacity
+tg	toggle > gaps
+ts	toggle > style
+to	toggle > opacity
+tb	toggle > bar (status bar)
+tB	toggle > bar (status bar)
+td	toggle > decorations
+uy	utils > play youtube video
+uYp	utils > Donload youtube video > download while playing
+uYv	utils > Donload youtube video > download video
+uYV	utils > Donload youtube video > download video
+uYa	utils > Donload youtube video > download audio
+uYA	utils > Donload youtube video > download audio
+ut	utils > spell thai
+uh	utils > top
+uc	utils > color pick
+us	utils > screenshot area
+uS	utils > screenshot screen
+uo	utils > ocr
+urr	utils > screen recorder > start
+urc	utils > screen recorder > cancell
+wh	window > hide
+wr	window > restore
+ww	window > list
+wW	window > list
