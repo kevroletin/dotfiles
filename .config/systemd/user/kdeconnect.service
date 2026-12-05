@@ -1,0 +1,13 @@
+[Unit]
+Description=kdeconnect
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/x86_64-linux-gnu/libexec/kdeconnectd
+WorkingDirectory=%h
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

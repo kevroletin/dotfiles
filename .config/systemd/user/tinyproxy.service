@@ -1,0 +1,12 @@
+[Unit]
+Description=Interpolate proxy configs
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/bin/tinyproxy -d -c %h/.config/tinyproxy/tinyproxy.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

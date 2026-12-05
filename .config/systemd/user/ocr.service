@@ -1,0 +1,13 @@
+[Unit]
+Description=PaddleOCR with thai model
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/Scratch/llm/thai_ocr.nu
+WorkingDirectory=%h/Scratch/llm
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
