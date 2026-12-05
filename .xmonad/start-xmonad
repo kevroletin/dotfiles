@@ -18,7 +18,7 @@ xsetwacom --set "$(xsetwacom --list devices | grep STYLUS | awk '{print $9}')" R
 # configure cursor
 xsetroot -cursor_name left_ptr
 
-# /usr/bin/xscreensaver &
+#/usr/bin/xscreensaver --no-splash &
 # xset dpms 0 0 0
 
 if pgrep "redshift" >/dev/null; then

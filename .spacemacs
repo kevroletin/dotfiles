@@ -77,11 +77,12 @@ This function should only modify configuration layer settings."
      java
      lua
      markdown
-     lsp
-     (rust :variables
-           lsp-inlay-hint-enable t
-           lsp-rust-analyzer-cargo-auto-reload t
-           rustic-format-on-save t)
+     ;; lsp
+     rust
+     ;; (rust :variables
+     ;;       lsp-inlay-hint-enable t
+     ;;       lsp-rust-analyzer-cargo-auto-reload t
+     ;;       rustic-format-on-save t)
      ;; speed-reading
      ;; yaml
      python

@@ -1,5 +1,8 @@
 # https://alacritty.org/config-alacritty.html
 
+[terminal]
+osc52 = "CopyPaste"
+
 [general]
 
 import = [ "adaptive_theme.toml" ]

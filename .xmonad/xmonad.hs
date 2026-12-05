@@ -81,7 +81,7 @@ scratchpads :: [NamedScratchpad]
 scratchpads =
   [ NS
       "quake"
-      "alacritty --class scratchpad-quake"
+      "alacritty --class scratchpad-quake -e nu"
       (appName =? "scratchpad-quake")
       (customFloating $ W.RationalRect 0 (6 / 10) 1 (4 / 10))
   , NS
@@ -106,6 +106,8 @@ quakeAct =
           , "scratchpad-quake"
           , "-o"
           , "window.opacity=1"
+          , "-e"
+          , "nu"
           ]
     )
     scratchpads
@@ -142,7 +144,7 @@ _openEmacsAgenda = openInEmacs ["~/org/personal/gtd.org"]
 spawnAlacritty :: X ()
 spawnAlacritty = do
   dir <- liftIO dirFromClipboard
-  safeSpawn "alacritty" ["--working-directory", dir]
+  safeSpawn "alacritty" ["--working-directory", dir, "-e", "nu"]
 
 openObsidian :: X ()
 openObsidian =
@@ -420,7 +422,12 @@ myCommands =
   , ("kill-window", kill)
   , --
     ("layout-next", toggleLayout)
-  , ("layout-set-full", sendMessage (JumpToLayout "Full"))
+  ,
+    ( "layout-set-full"
+    , do
+        sendMessage (JumpToLayout "Full")
+        sendMessage ToggleStruts
+    )
   , ("layout-set-sfull", sendMessage (JumpToLayout "SFull"))
   , ("layout-set-stall", sendMessage (JumpToLayout "STall"))
   , ("layout-set-float", sendMessage (JumpToLayout "Float"))
@@ -552,7 +559,7 @@ main = do
           minimize $
             lessBorders
               (Combine Union Never OnlyFloat)
-              ( maximizeFocused (tallLayout ||| withSpacing defSpacing "SFull" Full)
+              ( maximizeFocused (withSpacing defSpacing "SFull" Full ||| tallLayout)
                   ||| markEwmhFullscreen Full
                   ||| (named "Float" simplestFloat)
               )
@@ -565,10 +572,13 @@ myWorkspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 myManageHook :: ManageHook
 myManageHook =
   composeAll . concat $
-    [ [className =? b --> doF (W.shift "web") | b <- myClassWebShifts]
-    , [resource =? c --> doF (W.shift "chat") | c <- myClassChatShifts]
+    [ [className =? b --> doF (W.shift "1") | b <- myClassWebShifts]
+    , [resource =? c --> doF (W.shift "9") | c <- myClassChatShifts]
     , [(appName =? "Alert" <&&> className =? "firefox") --> doFloat]
     , [className =? "xmonad-center-float" --> doCenterFloat]
+    , [className =? "zenity" --> doCenterFloat]
+    , [className =? "xmonad-center-float-hide" --> doCenterFloat <+> doF (W.shift "0")]
+    , [className =? "xmonad-hide" --> doF (W.shift "0")]
     , [className =? i --> doFloat | i <- myClassFloats]
     , [isFullscreen --> (doF W.focusDown <+> doFullFloat)]
     , [(className =? "TeamViewer" <&&> stringProperty "WM_NAME" =? "") --> doIgnore]

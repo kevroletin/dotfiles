@@ -6,7 +6,8 @@ $env.AIDER_LIGHT_MODE = (not $is_dark_mode)
 $env.AIDER_CODE_THEME = if ($is_dark_mode) { "solarized-dark" } else { "solarized-light" }
 
 def --wrapped "main qwenn flash" [...rest] {
-  (^proxychains -q aider
+  # (^proxychains -q aider
+  (aider
     --model openai/qwen3-coder-flash
     --no-show-model-warnings
     --edit-format whole
@@ -14,7 +15,8 @@ def --wrapped "main qwenn flash" [...rest] {
 }
 
 def --wrapped "main qwen plus" [...rest] {
-  (^proxychains -q aider
+  # (^proxychains -q aider
+  (aider
     --model openai/qwen3-coder-plus
     --no-show-model-warnings
     --weak-model openai/qwen3-coder-flash
@@ -23,7 +25,8 @@ def --wrapped "main qwen plus" [...rest] {
 }
 
 def --wrapped "main qwen max" [...rest] {
-  (^proxychains -q aider
+  # (^proxychains -q aider
+  (aider
     --model openai/qwen3-max
     --no-show-model-warnings
     --editor-model openai/qwen3-coder-plus
@@ -34,7 +37,8 @@ def --wrapped "main qwen max" [...rest] {
 }
 
 def --wrapped "main gemini flash" [...rest] {
-  proxychains -q aider --model gemini/gemini-3-flash-preview ...$rest
+  # proxychains -q aider --model gemini/gemini-3-flash-preview ...$rest
+  aider --model gemini/gemini-3-flash-preview ...$rest
 }
 
 def main [] {

@@ -6,13 +6,15 @@ def spawn_indicator [] {
   job spawn {
     loop {
       print " "
-      sleep 2sec
+      sleep 4sec
       print " "
-      sleep 2sec
+      sleep 1.5sec
     }
-    ignore
   }
+  ignore
 }
+
+print ""
 
 (watch -q $"($env.HOME)/.local/share/dotfiles/recorder/")
 | where path == $pid_file
@@ -28,4 +30,5 @@ def spawn_indicator [] {
     job list | get id | each { job kill $in }
     print ""
   }
+  ignore
 }

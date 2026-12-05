@@ -33,17 +33,17 @@ Config {
             "--template" , "<acstatus>"
           , "--Low"      , "20"               -- units: %
           , "--High"     , "80"               -- units: %
-          , "--low"      , "($xmobar.widget-white)"
-          , "--normal"   , "($xmobar.widget-yellow)"
-          , "--high"     , "($xmobar.widget-red)"
+          , "--low"      , "($xmobar.widget-red)"
+          , "--normal"   , "($xmobar.widget-white)"
+          , "--high"     , "($xmobar.widget-white)"
 
           , "--" -- battery specific options
                                               -- discharging status
           , "-o"	, "🏃‍➡️<left>%"
                                               -- AC "on" status
-          , "-O"	, "🗲<left>%"               -- ⌁
+          , "-O"	, "<left>%"               -- ⌁
                                               -- charged status
-          , "-i"	, "<fc=($xmobar.green)>100%</fc>"
+          , "-i"	, "<left>%"
           ]
           50
         , Run Swap ["-w", "2", "-t","<usedratio>"] 10

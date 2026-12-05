@@ -66,3 +66,7 @@ def "main monitor" [] {
 }
 
 def main [] { go }
+
+def "main set" [gateway] {
+  expand_templates $gateway
+}

@@ -41,11 +41,13 @@ let params = [
   -minrate:v 2400k
   -maxrate:v 2400k
   -bufsize:v 2400k
-  -c:v h264_nvenc -qp:v 19
+  # -c:v h264_nvenc -qp:v 19
   $"'($filename)'"
 ]
 
+
 let cmd = $params | str join " "
+
 let script = $"#!/bin/sh
 
 nohup ($cmd) &

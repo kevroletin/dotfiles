@@ -13,14 +13,72 @@ def yes_no [$msg $act] {
   }
 }
 
+def xo [] {
+    xclip -o -selection clipboard
+}
+
+def xi [] {
+    xclip -i -selection clipboard
+}
+
+def qt [] {
+  $"\"($in)\""
+}
+
+def ws_leptos_project [dir] {
+  # run server
+  wmctrl -s 2
+  sleep 0.2sec
+
+  xmonadctl "layout-set-stall"
+  sleep 0.2sec
+
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e 'cargo make watch-styles' 2>&1 > /dev/null &"
+  sleep 0.1sec
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e 'cargo leptos watch --hot-reload' 2>&1 > /dev/null &"
+  sleep 0.2sec
+
+  # editor
+  wmctrl -s 1
+  sleep 0.2sec
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e yazi 2>&1 > /dev/null &"
+  sleep 0.2sec
+
+  # firefox
+  wmctrl -s 0
+  if (wmctrl_window_list | where ws == "0" and ($it.name | str contains 'Mozilla Firefox') | is-empty) {
+    sh -c $"nohup firefox 2>&1 > /dev/null &"
+  } else {
+    wmctrl -s 1
+  }
+}
+
+def list_workspaces  [] {
+  let ws = nu ~/.local/share/dotfiles/workspaces.nu | from nuon
+
+  let choise = $ws
+    | get name
+    | to text
+    | rofi -dmenu -i -format i
+
+  let res = $ws | get ($choise | into int) | get path
+
+  ws_leptos_project $res
+}
+
 def screenshot [--fullscreen] {
+  sleep 500ms
+
   let dir = $"($env.HOME)/Share/screenshots"
   mkdir $dir
   cd $dir
   let opts = if $fullscreen { [] } else { [--select] }
   let fname = scrot ...$opts --freeze -e 'echo "$f"' | str trim
-  $"($dir)/($fname)" | xclip -i -selection clipboard
+  let res = $"($dir)/($fname)" 
+  # $res | xi
+  xclip -selection clipboard -t image/png -i $res
   notify-send $"Screenshot: ($fname)"
+  $res
 }
 
 # open pamix and switch it into "output" tab
@@ -53,9 +111,13 @@ def quick_yazi_float [$dir] {
   }
 }
 
+def wmctrl_window_list [] {
+  wmctrl -l | parse --regex '^([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+(.*)$' | str trim | rename id ws host name
+}
+
 def window_list [--bring] {
   let curr_ws = xdotool get_desktop | str trim
-  let ws_list = wmctrl -l | parse --regex '^([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+(.*)$' | str trim | rename id ws host name
+  let ws_list = wmctrl_window_list
   let our_ws = $ws_list
     | insert class { |row| xprop -id $row.id WM_CLASS | parse --regex '"([^"]+)"' | first | values | first }
     | update id { into int }
@@ -113,9 +175,17 @@ let keys = {
     }
   }
   c: {
-    group: configure
+    group: "configure/connect"
     keys: {
       c: [wifi { || nmcli con up id "Xiaomi 15" }]
+      e: [earphones { || 
+        notify-send "Connecting to earphnes"
+        bluetoothctl connect 88:C9:E8:79:1F:10
+      }]
+      E: ["disconnect earphones" { || 
+        notify-send "Disconnecting from earphnes"
+        bluetoothctl disconnect 88:C9:E8:79:1F:10
+      }]
       w: {
         group: "wacom Tablet"
         keys: {
@@ -123,7 +193,19 @@ let keys = {
           w: [full { || nu "~/.xmonad/wacom-helper" full }]
         }
       }
-      t: [tunnel { || alacritty_tiled tunnel-up }]
+      t: [tunnel { || alacritty_tiled $"($env.HOME)/bin/xray/tunnel-up" }]
+      v: [vpn { || alacritty_tiled --hide $"($env.HOME)/bin/xray/run-interactive" }]
+      V: ["Update configs" { || 
+            alacritty --working-directory $"($env.HOME)/bin/xray" -e nu $"($env.HOME)/bin/xray/ultima/update.nu"
+            let len = (ls ~/bin/xray/conf/*.json | length)
+            notify-send $"Fetched ($len) vpn configs"
+          }]
+      l: [language { || 
+            if (~/bin/xkb-switch -l | lines | length) < 2 {
+              setxkbmap -layout 'us,ru' -variant ',winkeys,winkeys' -option 'grp:shifts_toggle,grp_led:scroll,compose:ralt,terminate:ctrl_alt_bksp'
+            }
+            /home/behemoth/bin/xkb-switch -n
+      }]
     }
   }
   d: {
@@ -237,6 +319,8 @@ let keys = {
       r: ["screen recordings" { || yazi_tiled "~/Videos/recordings"}]
       S: [screenshots { || quick_yazi_float "~/Share/screenshots"}]
       s: [screenshots { || yazi_tiled "~/Share/screenshots"}]
+      w: [workspace { || list_workspaces }]
+      W: ["edit workspaces" { || alacritty_tiled nvim $"($env.HOME)/.local/share/dotfiles/workspaces.nu" }]
     }
   }
   t: {
@@ -259,30 +343,67 @@ let keys = {
   u: {
     group: utils
     keys: {
-      y: ["play youtube video" { || cd ~/Videos; alacritty_tiled $"($env.HOME)/bin/yt" play }]
+      y: ["play youtube video" { || cd ~/Videos; alacritty_tiled --hide $"($env.HOME)/bin/yt" play }]
       Y: {
         group: "Donload youtube video"
         keys: {
-          p: ["download while playing" { || cd ~/Videos; alacritty_tiled $"($env.HOME)/bin/yt" play --save }]
-          v: ["download video" { || cd ~/Videos; alacritty_tiled $"($env.HOME)/bin/yt" save }]
-          V: ["download video" { || cd ~/Videos; alacritty_float $"($env.HOME)/bin/yt" save }]
-          a: ["download audio" { || cd ~/Music; alacritty_tiled $"($env.HOME)/bin/yt" save }]
-          A: ["download audio" { || cd ~/Music; alacritty_float $"($env.HOME)/bin/yt" save }]
+          p: ["download while playing" { || cd ~/Videos; alacritty_tiled --hide  $"($env.HOME)/bin/yt" play --save }]
+          v: ["download video" { || cd ~/Videos; alacritty_tiled --hide $"($env.HOME)/bin/yt" save }]
+          V: ["download video" { || cd ~/Videos; alacritty_float --hide $"($env.HOME)/bin/yt" save }]
+          a: ["download audio" { || cd ~/Music; alacritty_tiled --hide $"($env.HOME)/bin/yt" save --only-audio }]
+          A: ["download audio" { || cd ~/Music; alacritty_float --hide $"($env.HOME)/bin/yt" save --only-audio }]
         }
       }
-      T: [terminal { || alacritty_float $env.SHELL }]
-      t: [Terminal { || alacritty_tiled $env.SHELL }]
+      t: ["spell thai" { || 
+          let db = open /home/behemoth/Scratch/thai/my_dict/kaikki.db
+
+          let res = (xo | str trim | split row "|" | each { |inp|
+            let ipa = ($db | query db "SELECT DISTINCT ipa FROM main WHERE thai = ?;" --params [$inp] | get ipa | each {str trim} | uniq | flatten)
+            if ($ipa | is-not-empty) {
+              $ipa | str join " / "
+            } else {
+              "-"
+            }
+          } | str join " ")
+          echo $res | qt | xi
+          notify-send $"Thai IPA: ($res)"
+      }]
       h: [top { || alacritty_float "top" }]
       c: ["color pick" { || xcolor -s clipboard }]
       s: ["screenshot area" { || screenshot }]
       S: ["screenshot screen" { || screenshot --fullscreen }]
-      o: ["xdg-open" { || 
-        let x = xclip -o -selection clipboard | lines | first | str trim
-        let name = $x | path basename
-        if ($x | path exists) {
-          yes_no $"xdg-open '($name)'?" { xdg-open $x }
-        }
+      o: ["ocr" { ||
+            systemctl --user start ocr
+            let $file = screenshot
+            mut $res = (http post --content-type application/json http://localhost:9001/ocr
+              {
+                file: (open --raw $file | encode base64)
+                fileType: 1
+              }
+            ) | get result.ocrResults.prunedResult.rec_texts | flatten | str join " "
+            $res | xi
+            notify-send $"OCR done, len: ($res | str length)"
+            try {
+              let x = (xo) | parse "({th}) = {en}" | compact | first | str trim
+              if ($x | is-not-empty) {
+                let th = $x.th
+                let data = open /home/behemoth/Scratch/thai/ipa.msgpack
+                let ipa = $data | get --optional ($th) | default [] | first
+                if ($ipa | is-empty) {
+                    $"[($th) \"($x.en)\"]" | xi
+                } else {
+                    $"[($th) \"($x.en)\" \"($ipa)\"]" | xi
+                }
+              }
+            }
       }]
+      # o: ["xdg-open" { || 
+      #   let x = xclip -o -selection clipboard | lines | first | str trim
+      #   let name = $x | path basename
+      #   if ($x | path exists) {
+      #     yes_no $"xdg-open '($name)'?" { xdg-open $x }
+      #   }
+      # }]
       r: {
         group: "screen recorder"
         keys: {

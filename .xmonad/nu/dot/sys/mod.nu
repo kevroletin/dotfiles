@@ -12,12 +12,19 @@ export def --wrapped xmonadctl [...$rest] {
   run-external $"($env.HOME)/.local/bin/xmonadctl" ...$rest
 }
 
-export def --wrapped alacritty_tiled [...$rest --w=100 --h=30] {
-  (^alacritty -e ...$rest)
+export def --wrapped alacritty_tiled [...$rest --w=100 --h=30 --hide] {
+  let class = if $hide { ["--class=xmonad-hide,Alacritty"] } else { [] }
+  (^alacritty ...$class -e ...$rest)
 }
 
-export def --wrapped alacritty_float [...$rest --w=100 --h=30] {
-  (^alacritty --class=xmonad-center-float
+export def --wrapped alacritty_float [...$rest --w=100 --h=30 --hide] {
+  let class = if $hide { 
+    ["--class=xmonad-center-float-hide,Alacritty"]
+  } else {
+    ["--class=xmonad-center-float,Alacritty"]
+  }
+  (^alacritty
+    ...$class
     -o $"window.dimensions.columns=($w)" -o $"window.dimensions.lines=($h)"
     -e ...$rest)
 }

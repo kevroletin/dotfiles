@@ -1,0 +1,7 @@
+format = "$all"
+
+add_newline = false
+
+[character]
+format = "\n"
+

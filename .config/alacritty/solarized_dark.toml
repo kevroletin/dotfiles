@@ -16,7 +16,6 @@ blue    = '#268bd2'
 magenta = '#d33682'
 cyan    = '#2aa198'
 white   = '#809496'
-# white   = '#93a1a1'
 
 # Bright colors
 [colors.bright]

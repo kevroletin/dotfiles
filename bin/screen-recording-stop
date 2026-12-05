@@ -1,9 +1,9 @@
 #!/usr/bin/env nu
 
-let pid_file = ($env.HOME)/.local/share/dotfiles/recorder/pid
+let pid_file = $"($env.HOME)/.local/share/dotfiles/recorder/pid"
 if ($pid_file | path exists) {
   let pid = open $pid_file | into int
-  kill $pid
+  try { kill $pid }
   rm $pid_file
   notify-send "Screen capture stopped"
 }
