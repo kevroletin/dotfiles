@@ -7,7 +7,7 @@ sudo apt install ncal \
   pandoc \
   upx \
   fd-find \
-  imagemagic
+  imagemagick
 
 sudo apt-get install \
   xscreensaver \
