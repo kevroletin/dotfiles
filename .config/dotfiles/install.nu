@@ -7,7 +7,7 @@ let use_ssh = if ($env.USE_SSH? | is-not-empty) {
   ^ssh -T git@github.com e>| str contains success
 }
 let editor = $env.EDITOR? | default "vim"
-let difftool = $env.DIFF_TOOL? | default "kdiff3"
+let difftool = $env.DIFF_TOOL? | default "meld"
 
 print $"use ssh: ($use_ssh)"
 print $"editor: ($editor)"
