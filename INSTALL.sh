@@ -4,6 +4,8 @@ TODO:
 - install xmonad 
    sudo apt install xmonad libghc-xmonad-dev libghc-xmonad-contrib-dev xterm dmenu xmobar
 
+sudo apt install neovim
+
 sudo apt install ncal \
   direnv \
   ripgrep \
