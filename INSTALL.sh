@@ -229,7 +229,6 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 nvm install node
 
 # Rust command line tools
-cargo install --locked yazi
 cargo install --locked yazi-fm yazi-cli
 cargo install --locked television
 cargo install --locked fd-find
