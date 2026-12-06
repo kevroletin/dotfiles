@@ -36,8 +36,8 @@ sudo cp /mnt/usr/share/xsessions/xmonad.desktop /usr/share/xsessions/xmonad.desk
 sudo chmod a+rw /dev/uinput # this is until reboot
 sudo usermod -a -G input behemoth
 sudo sh -c 'echo KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput" >> /lib/udev/rules.d/udev.rules'
-sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness"' >>/lib/udev/rules.d/backlight.rules
-sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"' >>/lib/udev/rules.d/backlight.rules
+sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness" >> /lib/udev/rules.d/backlight.rules'
+sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness" >> /lib/udev/rules.d/backlight.rules'
 
 # install numen (voice input)
 sudo apt install -y golang-go scdoc libxkbcommon-dev
@@ -229,8 +229,11 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 nvm install node
 
 # Rust command line tools
-cargo install --locked yazi-fm yazi-cli
-cargo install --locked television
-cargo install --locked fd-find
-cargo install --locked bat
-cargo install --locked zoxide │
+curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+cargo binstall --locked yazi-fm yazi-cli
+cargo binstall --force yazi-build
+cargo binstall --locked television
+cargo binstall --locked fd-find
+cargo binstall --locked bat
+cargo binstall --locked zoxide
+cargo install --locked xremap
