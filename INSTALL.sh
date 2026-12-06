@@ -1,3 +1,9 @@
+TODO:
+- install yazi
+- install alcritty
+- install xmonad 
+   sudo apt install xmonad libghc-xmonad-dev libghc-xmonad-contrib-dev xterm dmenu xmobar
+
 sudo apt install ncal \
   direnv \
   ripgrep \
