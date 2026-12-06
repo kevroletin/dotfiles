@@ -17,10 +17,6 @@ Leader-style keys (aka which-key) help to organize numerous options into structu
 discoverable keybindings. As cherry on top, a physical volume control knob is hooked
 to interactively adjust different options, such as transparency or gaps.
 
-### TODO
-
-+ window list in status bar
-
 ### Installation (how)
 
 The main problem of installing/updating dotfiles is that some files might
@@ -56,6 +52,8 @@ Install Nushell and system tools
     sudo apt install nushell
 
     sudo apt-get install curl git myrepos vcsh
+
+    sudo apt install vim meld
 
 Step 2: download and run script
 
