@@ -43,9 +43,20 @@ sudo cp /mnt/usr/share/xsessions/xmonad.desktop /usr/share/xsessions/xmonad.desk
 # deal with udev for xremap and bright
 sudo chmod a+rw /dev/uinput # this is until reboot
 sudo usermod -a -G input behemoth
-sudo sh -c 'echo KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput" >> /lib/udev/rules.d/udev.rules'
-sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness" >> /lib/udev/rules.d/backlight.rules'
-sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness" >> /lib/udev/rules.d/backlight.rules'
+sudo tee /etc/udev/rules.d/99-uinput.rules >/dev/null <<'EOF'
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
+EOF
+
+sudo tee /etc/udev/rules.d/90-backlight.rules >/dev/null <<'EOF'
+ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"
+EOF
+
+# Load uinput at boot
+echo uinput | sudo tee /etc/modules-load.d/uinput.conf >/dev/null
+
+# Groups (log out and back in afterwards)
+sudo usermod -aG input,video $USER
+
 
 # install numen (voice input)
 sudo apt install -y golang-go scdoc libxkbcommon-dev
