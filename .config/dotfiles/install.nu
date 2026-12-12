@@ -4,7 +4,7 @@ let use_ssh = if ($env.USE_SSH? | is-not-empty) {
   not ($env.USE_SSH in ["false", "no", "n"])
 } else {
   printf "Checking if github accessable through ssh"
-  ^ssh -T git@github.com | str contains success
+  ^ssh -T git@github.com | complete | get stderr | str contains success
 }
 let editor = $env.EDITOR? | default "vim"
 let difftool = $env.DIFF_TOOL? | default "meld"
