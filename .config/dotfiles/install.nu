@@ -15,6 +15,10 @@ print $"difftool: ($difftool)"
 
 def negate [] { not $in }
 
+def dbg [] {
+  each { |x| [$"print '($x)'", $x] } | flatten
+}
+
 def assert_fake_home [] {
   if (($env.FAKE_HOME | is-empty)
       or ($env.FAKE_HOME != $env.HOME)
@@ -306,7 +310,7 @@ cd "($env.FAKE_HOME)"
 
       [ $'try { rm -r "($to)" }'
       , $'cp -r "($from)" "($to)"']
-    } | flatten | uniq | save --append $res
+    } | dbg | flatten | uniq | save --append $res
 
     "\n" | save --append $res
 
@@ -316,7 +320,7 @@ cd "($env.FAKE_HOME)"
 
       [ $'mkdir "($to | path dirname)"'
       , $'cp "($from)" "($to)"']
-    } | flatten | uniq | save --append $res
+    } | dbg | flatten | uniq | save --append $res
 
     "\n" | save --append $res
 
@@ -325,9 +329,9 @@ cd "($env.FAKE_HOME)"
       let to = ($in | to_old_path)
 
       $'cp "($from)" "($to)"'
-    } | save --append $res
+    } | dbg | save --append $res
 
-    $res
+    $res 
   }
 
   open-in-editor $res_script
