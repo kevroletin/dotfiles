@@ -9,10 +9,10 @@
 [core]
   editor = /usr/bin/vim
   pager = delta
-[credential]
-  credentialStore = plaintext
-  interactive = yes
-  helper = /usr/local/bin/git-credential-manager
+; [credential]
+;   credentialStore = plaintext
+;   interactive = yes
+;   helper = /usr/local/bin/git-credential-manager
 [credential "https://dev.azure.com"]
   useHttpPath = true
 [interactive]
@@ -23,7 +23,10 @@
   conflictstyle = diff3
 [diff]
   colorMoved = default
+	tool = meld
 [pull]
   rebase = true
 [alias]
   done = "!git rebase master && git checkout master && git merge @{-1} --ff-only && git branch -d @{-1}"
+[difftool]
+	prompt = true

@@ -1,11 +1,3 @@
-TODO:
-- install yazi
-- install alcritty
-- install xmonad 
-   sudo apt install xmonad libghc-xmonad-dev libghc-xmonad-contrib-dev xterm dmenu xmobar
-
-sudo apt install neovim
-
 sudo apt install ncal \
   direnv \
   ripgrep \
@@ -15,7 +7,7 @@ sudo apt install ncal \
   pandoc \
   upx \
   fd-find \
-  imagemagick
+  imagemagic
 
 sudo apt-get install \
   xscreensaver \
@@ -43,20 +35,9 @@ sudo cp /mnt/usr/share/xsessions/xmonad.desktop /usr/share/xsessions/xmonad.desk
 # deal with udev for xremap and bright
 sudo chmod a+rw /dev/uinput # this is until reboot
 sudo usermod -a -G input behemoth
-sudo tee /etc/udev/rules.d/99-uinput.rules >/dev/null <<'EOF'
-KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
-EOF
-
-sudo tee /etc/udev/rules.d/90-backlight.rules >/dev/null <<'EOF'
-ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"
-EOF
-
-# Load uinput at boot
-echo uinput | sudo tee /etc/modules-load.d/uinput.conf >/dev/null
-
-# Groups (log out and back in afterwards)
-sudo usermod -aG input,video $USER
-
+sudo sh -c 'echo KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput" >> /lib/udev/rules.d/udev.rules'
+sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness"' >>/lib/udev/rules.d/backlight.rules
+sudo sh -c 'echo ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"' >>/lib/udev/rules.d/backlight.rules
 
 # install numen (voice input)
 sudo apt install -y golang-go scdoc libxkbcommon-dev
@@ -248,11 +229,9 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 nvm install node
 
 # Rust command line tools
-curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
-cargo binstall --locked yazi-fm yazi-cli
-cargo binstall --force yazi-build
-cargo binstall --locked television
-cargo binstall --locked fd-find
-cargo binstall --locked bat
-cargo binstall --locked zoxide
-cargo install --locked xremap
+cargo install --locked yazi
+cargo install --locked yazi-fm yazi-cli
+cargo install --locked television
+cargo install --locked fd-find
+cargo install --locked bat
+cargo install --locked zoxide │

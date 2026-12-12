@@ -1,4 +1,4 @@
-# This file should be copied to /usr/share/xessions/xmonad.desktop
+# This file should be copied to /usr/share/xsessions/xmonad.desktop
 # It assumes that anyone logging in to xmonad should have an
 # ~/.xmonad directory with a start-xmonad script in it.
 [Desktop Entry]

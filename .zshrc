@@ -250,8 +250,5 @@ eval "$(zoxide init zsh)"
 eval "$(direnv hook zsh)"
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-. "/home/behemoth/.deno/env"
 
-# Wasmer
-export WASMER_DIR="/home/behemoth/.wasmer"
-[ -s "$WASMER_DIR/wasmer.sh" ] && source "$WASMER_DIR/wasmer.sh"
+[ -f "/home/behemoth/.ghcup/env" ] && . "/home/behemoth/.ghcup/env" # ghcup-env
