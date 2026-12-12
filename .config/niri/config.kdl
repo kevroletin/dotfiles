@@ -1,0 +1,346 @@
+// niri config — ~/.config/niri/config.kdl
+// Win (Super) as Mod, Win+P = DankMaterialShell launcher.
+// DMS is started by systemd (systemctl --user add-wants niri.service dms),
+// so it is NOT spawned from this file.
+// niri reloads this file automatically when you save it.
+// Full reference: https://github.com/YaLTeR/niri/wiki/Configuration:-Introduction
+
+spawn-at-startup "wlsunset" "-l" "13.75" "-L" "100.50" "-t" "4000" "-T" "6500"
+
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
+// Hidden workspace for the terminal (put it after workspace "9")
+workspace "scratch"
+
+input {
+    // Win key is Mod
+    mod-key "Super"
+
+    keyboard {
+        xkb {
+            // Examples:
+            // layout "us,th"
+            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        // natural-scroll
+        // dwt               // disable while typing
+        // accel-speed 0.2
+    }
+
+    mouse {
+        // accel-profile "flat"
+    }
+
+    // Move the mouse onto a window to focus it (uncomment if you want it)
+    // focus-follows-mouse max-scroll-amount="0%"
+
+    // Move the cursor to newly focused windows
+    // warp-mouse-to-focus
+}
+
+// Monitors: run `niri msg outputs` to see names, then e.g.
+// output "eDP-1" {
+//     mode "1920x1080@60"
+//     scale 1.25
+// }
+
+layout {
+    gaps 12
+    center-focused-column "never"
+
+    // Widths cycled by Win+R
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    // Width of new windows
+    default-column-width { proportion 1.0; }
+
+    focus-ring {
+        width 3
+        active-color "#7fc8ff"
+        inactive-color "#505050"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        off
+    }
+}
+
+// Ask apps to drop their own title bars
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+hotkey-overlay {
+    // Don't show the keybinding cheat sheet on every login
+    skip-at-startup
+}
+
+binds {
+    // ---------- Help / apps ----------
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Space hotkey-overlay-title="Which Key" { spawn-sh r#"rofi -input ~/.xmonad/which-key.list.txt -drun-use-desktop-cache -dmenu -window-title 'Which key' -cycle -matching regex -selected-row -filter '^' -auto-select | nu --stdin ~/.xmonad/which-key continue"#; }
+
+    Mod+P hotkey-overlay-title="App Launcher (DMS)" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+D hotkey-overlay-title="App Launcher (fuzzel)" { spawn "fuzzel"; }
+    Mod+T hotkey-overlay-title="Terminal" { spawn "alacritty"; }
+
+    // Lock screen via DMS
+    Super+Alt+L hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
+
+    // ---------- Media keys ----------
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+
+    // Needs: sudo apt install brightnessctl
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+
+    // ---------- Windows ----------
+    Mod+Shift+C repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // Quake terminal (kitty)
+    Mod+Q hotkey-overlay-title="Quake Terminal" { spawn "niri-quake"; }
+
+    // Focus (arrows or vim keys)
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+L     { focus-column-right; }
+
+    // Move
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Down  { move-window-down; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+H    { move-column-left; }
+    Mod+Shift+L    { move-column-right; }
+
+    Mod+I     { focus-window-down; }
+    Mod+U     { focus-window-up; }
+    Mod+Shift+I    { move-window-down; }
+    Mod+Shift+U    { move-window-up; }
+
+    Mod+J              { focus-workspace-down; }
+    Mod+K              { focus-workspace-up; }
+    Mod+Shift+J        { move-column-to-workspace-down; }
+    Mod+Shift+K        { move-column-to-workspace-up; }
+    Mod+Ctrl+J         { move-workspace-down; }
+    Mod+Ctrl+K         { move-workspace-up; }
+
+    Mod+Home      { focus-column-first; }
+    Mod+End       { focus-column-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    // ---------- Monitors ----------
+    Mod+Ctrl+Left   { focus-monitor-left; }
+    Mod+Ctrl+Down   { focus-monitor-down; }
+    Mod+Ctrl+Up     { focus-monitor-up; }
+    Mod+Ctrl+Right  { focus-monitor-right; }
+
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+
+    // ---------- Workspaces (stacked vertically) ----------
+    Mod+Page_Down      { focus-workspace-down; }
+    Mod+Page_Up        { focus-workspace-up; }
+    Mod+Shift+Page_Down { move-column-to-workspace-down; }
+    Mod+Shift+Page_Up   { move-column-to-workspace-up; }
+
+    Mod+Ctrl+Page_Down  { move-workspace-down; }
+    Mod+Ctrl+Page_Up    { move-workspace-up; }
+
+    // Mod+1 { focus-workspace 1; }
+    // Mod+2 { focus-workspace 2; }
+    // Mod+3 { focus-workspace 3; }
+    // Mod+4 { focus-workspace 4; }
+    // Mod+5 { focus-workspace 5; }
+    // Mod+6 { focus-workspace 6; }
+    // Mod+7 { focus-workspace 7; }
+    // Mod+8 { focus-workspace 8; }
+    // Mod+9 { focus-workspace 9; }
+    // Mod+Shift+1 { move-column-to-workspace 1; }
+    // Mod+Shift+2 { move-column-to-workspace 2; }
+    // Mod+Shift+3 { move-column-to-workspace 3; }
+    // Mod+Shift+4 { move-column-to-workspace 4; }
+    // Mod+Shift+5 { move-column-to-workspace 5; }
+    // Mod+Shift+6 { move-column-to-workspace 6; }
+    // Mod+Shift+7 { move-column-to-workspace 7; }
+    // Mod+Shift+8 { move-column-to-workspace 8; }
+    // Mod+Shift+9 { move-column-to-workspace 9; }
+
+    // ---------- Mouse wheel ----------
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Shift+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+WheelScrollRight     { focus-column-right; }
+    Mod+WheelScrollLeft      { focus-column-left; }
+    Mod+Ctrl+WheelScrollDown  { focus-column-right; }
+    Mod+Ctrl+WheelScrollUp    { focus-column-left; }
+
+    // ---------- Columns / tiling ----------
+    // Pull a window into / push it out of the neighbouring column
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
+
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R  { reset-window-height; }
+
+    Mod+F       { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Ctrl+F  { expand-column-to-available-width; }
+
+    Mod+C      { center-column; }
+    Mod+Ctrl+C { center-visible-columns; }
+
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    Mod+W { toggle-column-tabbed-display; }
+
+    // ---------- Screenshots ----------
+    Print      { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+
+    // ---------- Session ----------
+    // Escape hatch if a fullscreen app/VM grabs all keys
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    Mod+Shift+P { power-off-monitors; }
+
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+
+    Mod+Tab { focus-workspace-previous; }
+
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+Shift+1 { move-column-to-workspace "1"; }
+    Mod+Shift+2 { move-column-to-workspace "2"; }
+    Mod+Shift+3 { move-column-to-workspace "3"; }
+    Mod+Shift+4 { move-column-to-workspace "4"; }
+    Mod+Shift+5 { move-column-to-workspace "5"; }
+    Mod+Shift+6 { move-column-to-workspace "6"; }
+    Mod+Shift+7 { move-column-to-workspace "7"; }
+    Mod+Shift+8 { move-column-to-workspace "8"; }
+    Mod+Shift+9 { move-column-to-workspace "9"; }
+}
+
+overview {
+    backdrop-color "#fef7ff"
+}
+
+animations {
+    //workspace-switch { off; }
+    //horizontal-view-movement { off; }   // scrolling left/right between columns
+    //window-open { off; }
+    //window-close { off; }
+}
+
+// Rounded corners to match the DMS look
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+// Firefox picture-in-picture floats
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^quake$"
+    open-floating true
+    default-column-width { proportion 1.0; }
+    default-window-height { proportion 0.45; }
+    default-floating-position x=0 y=0 relative-to="bottom"
+}
+
+// ---------- Small utilities: float in the middle of the screen ----------
+window-rule {
+    match app-id=r#"^org\.gnome\.Calculator$"#
+    match app-id=r#"pavucontrol$"#                  // volume mixer (old and new names)
+    match app-id=r#"^nm-connection-editor$"#        // network settings
+    match app-id=r#"blueman-manager"#               // Bluetooth
+    match app-id=r#"^org\.gnome\.Characters$"#      // emoji/character picker
+    match app-id=r#"^org\.gnome\.seahorse\.Application$"#  // keyring manager
+    open-floating true
+    default-column-width { fixed 700; }
+    default-window-height { fixed 550; }
+}
+
+// ---------- Open/Save dialogs: float ----------
+window-rule {
+    match title=r#"^(Open|Save)( File| As| Folder)?"#
+    match title=r#"^Choose (File|Folder|Files)"#
+    match app-id=r#"^xdg-desktop-portal-gtk$"#
+    open-floating true
+    default-column-width { fixed 900; }
+    default-window-height { fixed 650; }
+}
+
+// ---------- Medium apps: tiled at half width ----------
+window-rule {
+    match app-id=r#"^org\.gnome\.Nautilus$"#        // Files
+    match app-id=r#"^org\.gnome\.Settings$"#        // Settings
+    match app-id=r#"^org\.gnome\.Loupe$"#           // image viewer
+    match app-id=r#"^org\.gnome\.TextEditor$"#
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    default-column-width { proportion 0.5; }
+}
+
+// ---------- Steam: keep its pop-ups floating ----------
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    match app-id="steam" title="^Friends List$"
+    open-floating true
+}
+
+// DMS Include Configs
+include "dms/input.kdl"
