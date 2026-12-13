@@ -21,6 +21,7 @@
 !/.config/gdb/python/Makefile.am
 !/.config/gdb/python/Makefile.in
 !/.config/mr/*
+!/.config/niri/*
 !/.config/nushell/*
 !/.config/nvim/.gitignore
 !/.config/nvim/init.lua
