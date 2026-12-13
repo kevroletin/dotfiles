@@ -370,8 +370,8 @@ let keys = {
       }]
       h: [top { || alacritty_float "top" }]
       c: ["color pick" { || niri msg pick-color | lines | parse "Hex: {res}" | get 0 | get res | wl-copy }]
-      s: ["screenshot area" { || screenshot }]
-      S: ["screenshot screen" { || screenshot --fullscreen }]
+      s: ["screenshot area" { || niri msg action screenshot }]
+      S: ["screenshot screen" { || niri msg action screenshot-screen }]
       o: ["ocr" { ||
             systemctl --user start ocr
             let $file = screenshot
