@@ -73,8 +73,6 @@ layout {
 
     focus-ring {
         width 3
-        active-color "#7fc8ff"
-        inactive-color "#505050"
     }
 
     border {
@@ -99,7 +97,7 @@ hotkey-overlay {
 binds {
     // ---------- Help / apps ----------
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+Space hotkey-overlay-title="Which Key" { spawn-sh r#"rofi -input ~/.xmonad/which-key.list.txt -drun-use-desktop-cache -dmenu -window-title 'Which key' -cycle -matching regex -selected-row -filter '^' -auto-select | nu --stdin ~/.xmonad/which-key continue"#; }
+    Mod+Space hotkey-overlay-title="Which Key" { spawn-sh r#"rofi -input ~/.config/dotfiles/which-key.list.txt -drun-use-desktop-cache -dmenu -window-title 'Which key' -cycle -matching regex -selected-row -filter '^' -auto-select | nu --stdin ~/.config/dotfiles/which-key continue"#; }
 
     Mod+P hotkey-overlay-title="App Launcher (DMS)" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+D hotkey-overlay-title="App Launcher (fuzzel)" { spawn "fuzzel"; }
@@ -111,7 +109,7 @@ binds {
     // ---------- Media keys ----------
     XF86MonBrightnessUp allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMute hotkey-overlay-title="Theme Switcher" { spawn-sh "~/.config/dotfiles/theme-switcher toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
     // Needs: sudo apt install brightnessctl
@@ -271,10 +269,6 @@ binds {
     Mod+Shift+9 { move-column-to-workspace "9"; }
 }
 
-overview {
-    backdrop-color "#fef7ff"
-}
-
 animations {
     //workspace-switch { off; }
     //horizontal-view-movement { off; }   // scrolling left/right between columns
@@ -344,3 +338,5 @@ window-rule {
 
 // DMS Include Configs
 include "dms/input.kdl"
+include "/home/behemoth/.config/dotfiles/themes/niri.kdl"
+

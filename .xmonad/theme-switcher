@@ -15,7 +15,7 @@ def wallpaper_dir [$style] {
 }
 
 def set_wallpaper [] {
-  feh --bg-scale $in
+  swaybg -i $in -m fill
 }
 
 def set_random_wallpaper [style] {

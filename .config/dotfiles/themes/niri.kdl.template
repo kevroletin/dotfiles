@@ -1,0 +1,10 @@
+overview {
+  backdrop-color "($niri.backdrop-color)"
+}
+
+layout {
+  focus-ring {
+    active-color "($niri.focus-ring.active-color)"
+    inactive-color "($niri.focus-ring.inactive-color)"
+  }
+}

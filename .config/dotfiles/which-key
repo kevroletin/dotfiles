@@ -1,0 +1,514 @@
+#!/usr/bin/env -S nu --stdin
+
+use nu/dot/kv *
+use nu/dot/sys *
+use nu/dot/theme *
+use std/log *
+
+def yes_no [$msg $act] {
+  "yes\nno" | rofi -theme-str 'entry { placeholder: "yes"; }' -l 2 -dmenu -p $msg | each {
+    if ($in =~ "yes") {
+      do $act
+    }
+  }
+}
+
+def xo [] {
+    xclip -o -selection clipboard
+}
+
+def xi [] {
+    xclip -i -selection clipboard
+}
+
+def qt [] {
+  $"\"($in)\""
+}
+
+def ws_leptos_project [dir] {
+  # run server
+  wmctrl -s 2
+  sleep 0.2sec
+
+  xmonadctl "layout-set-stall"
+  sleep 0.2sec
+
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e 'cargo make watch-styles' 2>&1 > /dev/null &"
+  sleep 0.1sec
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e 'cargo leptos watch --hot-reload' 2>&1 > /dev/null &"
+  sleep 0.2sec
+
+  # editor
+  wmctrl -s 1
+  sleep 0.2sec
+  sh -c $"nohup alacritty --working-directory '($dir)' -e nu -e yazi 2>&1 > /dev/null &"
+  sleep 0.2sec
+
+  # firefox
+  wmctrl -s 0
+  if (wmctrl_window_list | where ws == "0" and ($it.name | str contains 'Mozilla Firefox') | is-empty) {
+    sh -c $"nohup firefox 2>&1 > /dev/null &"
+  } else {
+    wmctrl -s 1
+  }
+}
+
+def list_workspaces  [] {
+  let ws = nu ~/.local/share/dotfiles/workspaces.nu | from nuon
+
+  let choise = $ws
+    | get name
+    | to text
+    | rofi -dmenu -i -format i
+
+  let res = $ws | get ($choise | into int) | get path
+
+  ws_leptos_project $res
+}
+
+def screenshot [--fullscreen] {
+  sleep 500ms
+
+  let dir = $"($env.HOME)/Share/screenshots"
+  mkdir $dir
+  cd $dir
+  let opts = if $fullscreen { [] } else { [--select] }
+  let fname = scrot ...$opts --freeze -e 'echo "$f"' | str trim
+  let res = $"($dir)/($fname)" 
+  # $res | xi
+  xclip -selection clipboard -t image/png -i $res
+  notify-send $"Screenshot: ($fname)"
+  $res
+}
+
+# open pamix and switch it into "output" tab
+def pamix [] {
+  let idx = job spawn {
+    alacritty_float pamix --w=80 --h=20
+    "done" | job send 0
+  }
+  # wait until pamix started and ready to handle input
+  let win_id = do {
+    mut pid = 0
+    loop {
+      sleep 100ms
+      let pids = job list | where id == $idx | get pids | first
+      if ($pids | is-not-empty) {
+        $pid = ($pids | first | into int)
+        break
+      }
+    }
+    sleep 100ms
+    xdotool search --pid $pid | into int
+  }
+  xdotool key --window $win_id F3
+  job recv
+}
+
+def quick_yazi_float [$dir] {
+  with-env { YAZI_QUIT_AFTER_OPEN: true } {
+    yazi_float $dir
+  }
+}
+
+def wmctrl_window_list [] {
+  wmctrl -l | parse --regex '^([^\s]+)\s+([^\s]+)\s+([^\s]+)\s+(.*)$' | str trim | rename id ws host name
+}
+
+def window_list [--bring] {
+  let curr_ws = xdotool get_desktop | str trim
+  let ws_list = wmctrl_window_list
+  let our_ws = $ws_list
+    | insert class { |row| xprop -id $row.id WM_CLASS | parse --regex '"([^"]+)"' | first | values | first }
+    | update id { into int }
+  let our_ws = if $bring {
+    $our_ws
+  } else {
+    $our_ws
+    | where ws == $curr_ws
+  }
+
+  let stacking = xprop -root | parse "_NET_CLIENT_LIST_STACKING(WINDOW): window id # {res}" | get res | first | split row ", "
+
+  let win_order = $stacking | enumerate | each {
+    { ($in.item | into int): ($in.index) }
+  } | into record
+
+  let $sorted = $our_ws
+    | insert order { |row| ($win_order | get --optional ($row.id | into string)) | default 0 }
+    | insert ws_1 { |row| ($row.ws | into int | ($in + 1)) }
+    | sort-by --reverse order
+
+  if ($sorted | is-not-empty) {
+    let choise = $sorted
+      | select ws_1 class name
+      | table --theme none -i false --width 1000 | lines | skip 1 | to text | ansi strip
+      | rofi -dmenu -i -format i
+
+    let res = $sorted | get ($choise | into int)
+
+    if $bring {
+      wmctrl -i -r $res.id -t $curr_ws
+    }
+    wmctrl -i -a $res.id
+  }
+}
+
+let keys = {
+  a: {
+    group: adjust
+    keys: {
+      V: ["volume (pamix)" { || pamix }]
+      v: [volume { || knob_mode "volume" }]
+      o: [opacity { || knob_mode "opacity" }]
+      w: {
+        group: window
+        keys: {
+          o: [opacity { || knob_mode "window-opacity" }]
+          s: [size { || knob_mode "window-size" }]
+          w: [width { || knob_mode "window-width" }]
+          h: [height { || knob_mode "window-height" }]
+        }
+      }
+      g: [gaps { || knob_mode "gaps" }]
+      b: [brightness { || knob_mode "brightness" }]
+    }
+  }
+  c: {
+    group: "configure/connect"
+    keys: {
+      c: [wifi { || nmcli con up id "Xiaomi 15" }]
+      e: [earphones { || 
+        notify-send "Connecting to earphnes"
+        bluetoothctl connect 88:C9:E8:79:1F:10
+      }]
+      E: ["disconnect earphones" { || 
+        notify-send "Disconnecting from earphnes"
+        bluetoothctl disconnect 88:C9:E8:79:1F:10
+      }]
+      w: {
+        group: "wacom Tablet"
+        keys: {
+          s: [small { || nu "~/.xmonad/wacom-helper" small }]
+          w: [full { || nu "~/.xmonad/wacom-helper" full }]
+        }
+      }
+      t: [tunnel { || alacritty_tiled $"($env.HOME)/bin/xray/tunnel-up" }]
+      v: [vpn { || alacritty_tiled --hide $"($env.HOME)/bin/xray/run-interactive" }]
+      V: ["Update configs" { || 
+            alacritty --working-directory $"($env.HOME)/bin/xray" -e nu $"($env.HOME)/bin/xray/ultima/update.nu"
+            let len = (ls ~/bin/xray/conf/*.json | length)
+            notify-send $"Fetched ($len) vpn configs"
+          }]
+      l: [language { || 
+            if (~/bin/xkb-switch -l | lines | length) < 2 {
+              setxkbmap -layout 'us,ru' -variant ',winkeys,winkeys' -option 'grp:shifts_toggle,grp_led:scroll,compose:ralt,terminate:ctrl_alt_bksp'
+            }
+            /home/behemoth/bin/xkb-switch -n
+      }]
+    }
+  }
+  d: {
+    group: decrease
+    keys: {
+      b: [brightness { || less-brightness }]
+      g: [gaps { || xmonadctl layout-spacing-inc }]
+      o: [opacity { || less-opacity }]
+      v: [volume { ||
+            ^pactl set-sink-volume @DEFAULT_SINK@ -3%
+            date now | save -f  ~/.local/share/dotfiles/volume-indicator-wakeup
+          }]
+      w: {
+        group: window
+        keys: {
+          s: [size { || (^xmonadctl window-shrink) }]
+          w: [width { || (^xmonadctl window-shrink-horiz) }]
+          h: [height { || (^xmonadctl window-shrink-vert) }]
+        }
+      }
+    }
+  }
+  i: {
+    group: increase
+    keys: {
+      b: [brightness { || more-brightness }]
+      g: [gaps { || xmonadctl layout-spacing-inc }]
+      o: [opacity { || more-opacity }]
+      v: [volume { ||
+           ^pactl set-sink-volume @DEFAULT_SINK@ +3%
+           date now | save -f  ~/.local/share/dotfiles/volume-indicator-wakeup
+         }]
+      w: {
+        group: window
+        keys: {
+          s: [size { || (^xmonadctl window-expand) }]
+          w: [width { || (^xmonadctl window-expand-horiz) }]
+          h: [height { || (^xmonadctl window-expand-vert) }]
+        }
+      }
+    }
+  }
+  l: {
+    group: layout
+    keys: {
+      l: [next { || xmonadctl "layout-next" }]
+      m: ["maximized with gaps" { || xmonadctl "layout-set-sfull" }]
+      M: [Maximized { || xmonadctl "layout-set-full" }]
+      t: [tiling { || xmonadctl "layout-set-stall" }]
+      T: ["toggle float" { || xmonadctl "layout-toggle-float" }]
+      e: ["enlarge (maximize focused)" { || xmonadctl "layout-toggle-focused-maximize" }]
+      f: ["float" { || xmonadctl "layout-set-float" }]
+      g: {
+        group: "gaps"
+        keys: {
+          "1": ["size 1" { || xmonadctl "layout-spacing-set-1" }]
+          "2": ["size 2" { || xmonadctl "layout-spacing-set-2" }]
+          "3": ["size 3" { || xmonadctl "layout-spacing-set-3" }]
+          "4": ["size 4" { || xmonadctl "layout-spacing-set-4" }]
+          "5": ["size 5" { || xmonadctl "layout-spacing-set-5" }]
+          t: [toggle { || xmonadctl "layout-spacing-toggle" }]
+          i: [increase { || xmonadctl layout-spacing-inc }]
+          d: [decrease { || xmonadctl layout-spacing-dec }]
+        }
+      }
+    }
+  }
+  s: {
+    group: style
+    keys: {
+      d: [dark { || theme-switcher set dark }]
+      D: [late-dark { || theme-switcher set late-dark }]
+      l: [light { || theme-switcher set light }]
+      L: [early-light { || theme-switcher set early-light }]
+      e: [evening { || theme-switcher set sunset-dark }]
+      s: [auto { || theme-switcher set-by-time }]
+      t: [toggle { || theme-switcher "toggle" }]
+      w: [wallpaper { || theme-switcher "choose-wallpaper" }]
+      o: {
+        group: opacity
+        keys: {
+          "1": ["preset 1" { || set-opacity 90 }]
+          "2": ["preset 2" { || set-opacity 80 }]
+          "3": ["preset 3" { || set-opacity 70 }]
+          "4": ["preset 4" { || set-opacity 60 }]
+          "5": ["preset 5" { || set-opacity 50 }]
+          "6": ["preset 1" { || set-opacity 30 }]
+          "7": ["preset 2" { || set-opacity 30 }]
+          "8": ["preset 3" { || set-opacity 20 }]
+          "9": ["preset 4" { || set-opacity 10 }]
+          "0": ["preset 5" { || set-opacity 0 }]
+          t: [toggle { || toggle-opacity }]
+        }
+      }
+    }
+  }
+  o: {
+    group: open
+    keys: {
+      M: [music { || quick_yazi_float "~/Music"}]
+      m: [music { || yazi_tiled "~/Music"}]
+      D: [downloads { || quick_yazi_float "~/Downloads"}]
+      d: [downloads { || yazi_tiled "~/Downloads"}]
+      P: [pictures { || quick_yazi_float "~/Pictures"}]
+      p: [pictures { || yazi_tiled "~/Pictures"}]
+      V: [videos { || quick_yazi_float "~/Videos"}]
+      v: [videos { || yazi_tiled "~/Videos"}]
+      C: [documents { || quick_yazi_float "~/Documents"}]
+      c: [documents { || yazi_tiled "~/Documents"}]
+      R: ["screen recordings" { || quick_yazi_float "~/Videos/recordings"}]
+      r: ["screen recordings" { || yazi_tiled "~/Videos/recordings"}]
+      S: [screenshots { || quick_yazi_float "~/Share/screenshots"}]
+      s: [screenshots { || yazi_tiled "~/Share/screenshots"}]
+      w: [workspace { || list_workspaces }]
+      W: ["edit workspaces" { || alacritty_tiled nvim $"($env.HOME)/.local/share/dotfiles/workspaces.nu" }]
+    }
+  }
+  t: {
+    group: toggle
+    keys: {
+      w: {
+        group: window
+        keys: {
+          o: [opacity { || sleep 0.1sec; picom-trans -t -c 95} ]
+        }
+      }
+      g: [gaps { || xmonadctl "layout-spacing-toggle" }]
+      s: [style { || theme-switcher "toggle" }]
+      o: [opacity { || toggle-opacity }]
+      b: ["bar (status bar)" { || xmonadctl "toggle-docks" }]
+      B: ["bar (status bar)" { || toggle_systemd_service xmobar }]
+      d: ["decorations" { || toggle_systemd_service picom }]
+    }
+  }
+  u: {
+    group: utils
+    keys: {
+      y: ["play youtube video" { || cd ~/Videos; alacritty_tiled --hide $"($env.HOME)/bin/yt" play }]
+      Y: {
+        group: "Donload youtube video"
+        keys: {
+          p: ["download while playing" { || cd ~/Videos; alacritty_tiled --hide  $"($env.HOME)/bin/yt" play --save }]
+          v: ["download video" { || cd ~/Videos; alacritty_tiled --hide $"($env.HOME)/bin/yt" save }]
+          V: ["download video" { || cd ~/Videos; alacritty_float --hide $"($env.HOME)/bin/yt" save }]
+          a: ["download audio" { || cd ~/Music; alacritty_tiled --hide $"($env.HOME)/bin/yt" save --only-audio }]
+          A: ["download audio" { || cd ~/Music; alacritty_float --hide $"($env.HOME)/bin/yt" save --only-audio }]
+        }
+      }
+      t: ["spell thai" { || 
+          let db = open /home/behemoth/Scratch/thai/my_dict/kaikki.db
+
+          let res = (xo | str trim | split row "|" | each { |inp|
+            let ipa = ($db | query db "SELECT DISTINCT ipa FROM main WHERE thai = ?;" --params [$inp] | get ipa | each {str trim} | uniq | flatten)
+            if ($ipa | is-not-empty) {
+              $ipa | str join " / "
+            } else {
+              "-"
+            }
+          } | str join " ")
+          echo $res | qt | xi
+          notify-send $"Thai IPA: ($res)"
+      }]
+      h: [top { || alacritty_float "top" }]
+      c: ["color pick" { || xcolor -s clipboard }]
+      s: ["screenshot area" { || screenshot }]
+      S: ["screenshot screen" { || screenshot --fullscreen }]
+      o: ["ocr" { ||
+            systemctl --user start ocr
+            let $file = screenshot
+            mut $res = (http post --content-type application/json http://localhost:9001/ocr
+              {
+                file: (open --raw $file | encode base64)
+                fileType: 1
+              }
+            ) | get result.ocrResults.prunedResult.rec_texts | flatten | str join " "
+            $res | xi
+            notify-send $"OCR done, len: ($res | str length)"
+            try {
+              let x = (xo) | parse "({th}) = {en}" | compact | first | str trim
+              if ($x | is-not-empty) {
+                let th = $x.th
+                let data = open /home/behemoth/Scratch/thai/ipa.msgpack
+                let ipa = $data | get --optional ($th) | default [] | first
+                if ($ipa | is-empty) {
+                    $"[($th) \"($x.en)\"]" | xi
+                } else {
+                    $"[($th) \"($x.en)\" \"($ipa)\"]" | xi
+                }
+              }
+            }
+      }]
+      # o: ["xdg-open" { || 
+      #   let x = xclip -o -selection clipboard | lines | first | str trim
+      #   let name = $x | path basename
+      #   if ($x | path exists) {
+      #     yes_no $"xdg-open '($name)'?" { xdg-open $x }
+      #   }
+      # }]
+      r: {
+        group: "screen recorder"
+        keys: {
+          r: [start { || ~/bin/screen-recording-start }]
+          c: [cancell { || ~/bin/screen-recording-stop }]
+        }
+      }
+    }
+  }
+  w: {
+    group: window
+    keys: {
+      h: [hide { || xmonadctl "layout-hide-window" }]
+      r: [restore { || xmonadctl "layout-restore-hidden-windor" }]
+      w: [list { || window_list }]
+      W: [list { || rofi -show window }]
+    }
+  }
+}
+
+let key_list = flatten_keys [] "" "" { group: "", keys: $keys }
+let key_txt_lines = $key_list | each { $"($in.key)\t($in.desc)" }
+
+def flatten_keys [res acc_key acc_desc value] {
+  match ($value | describe -d | get type) {
+    "list" => ($res | append {key: $acc_key, desc: $"($acc_desc) > ($value | first)", act: ($value | get 1)}),
+    "record" => {
+      let $group = $value.group
+      $value.keys
+      | items { |k, v| {key: $k, value: $v} }
+      | reduce --fold $res { |$x, fold|
+        let combined_name = if ($acc_desc | is-empty) { $group } else { $"($acc_desc) > ($group)" }
+        flatten_keys $fold $"($acc_key)($x.key)" $combined_name $x.value
+      }
+    }
+  }
+}
+
+def open_menu [] {
+  (/usr/bin/rofi
+    -drun-use-desktop-cache
+    -dmenu
+    -window-title "Which key"
+    -cycle
+    -matching regex
+    -selected-row
+    -format i
+    -filter "^"
+    -auto-select
+  )
+}
+
+def interact [] {
+  let selection = $key_txt_lines | to text | open_menu | into int
+  $key_list | get $selection
+}
+
+def with-restore-keymap [act] {
+  try {
+    do $act
+  }
+  setxkbmap -layout 'us,ru' -variant ',winkeys,winkeys' -option 'grp:shifts_toggle,grp_led:scroll,compose:ralt,terminate:ctrl_alt_bksp'
+}
+
+def main [] {
+  setxkbmap -layout 'us'
+  with-restore-keymap {
+    let res = interact
+
+    $res.key | store_key "which-key.last-action"
+
+    do $res.act
+    ignore
+  }
+}
+
+def "main repeat" [] {
+  let last_action = "which-key.last-action" | load_key
+  if ($last_action | is-not-empty) {
+    $key_list | where key == $last_action | first | each {
+      do $in.act
+    }
+  }
+}
+
+def "main list" [] {
+  $key_txt_lines | to text
+}
+
+def "main continue" [] {
+  with-restore-keymap {
+    let inp_key = $in | parse "{keys}\t{_}" | get keys | first
+    info $"($inp_key)"
+    if ($inp_key | is-not-empty) {
+      $key_list | where key == $inp_key | first | each {
+        $in.key | store_key "which-key.last-action"
+        do $in.act
+      }
+    }
+    $key_txt_lines | to text | save -f $"($env.HOME)/.xmonad/which-key.list.txt"
+  }
+}
+
+def "main window-list" [--bring] {
+  window_list --bring=$bring
+}
+
+

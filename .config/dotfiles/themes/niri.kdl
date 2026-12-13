@@ -1,0 +1,10 @@
+overview {
+  backdrop-color "#eee8d5"
+}
+
+layout {
+  focus-ring {
+    active-color "#dc322f"
+    inactive-color "#586e75"
+  }
+}
