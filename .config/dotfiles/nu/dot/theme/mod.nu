@@ -5,7 +5,7 @@ export def modify-opacity [f] {
   let template = $"($config).template"
   let opacity = open -r $config | parse "opacity = {x}" | first | get x | default 1.0 | into float
   let res = (do $f ($opacity * 100 | into int)) / 100
-  nu $"($env.HOME)/.xmonad/expand-template" --file $template --vars ({opacity: $res} | to nuon)
+  nu $"($env.HOME)/.config/dotfiles/expand-template" --file $template --vars ({opacity: $res} | to nuon)
 }
 
 export def toggle-opacity [] {
@@ -24,5 +24,5 @@ export def less-opacity [] { modify-opacity { |x| if ($x <= 5) { 0 } else { $x -
 export def set-opacity [val] { modify-opacity { |_x| $val } }
 export def less-brightness [] { run-external $"($env.HOME)/bin/adjust-brightness" "-" }
 export def more-brightness [] { run-external $"($env.HOME)/bin/adjust-brightness" "+" }
-export def knob_mode [mode] { nu $"($env.HOME)/.xmonad/knob-action" set-mode $mode }
-export def --wrapped theme-switcher [...$rest] { nu $"($env.HOME)/.xmonad/theme-switcher" ...$rest }
+export def knob_mode [mode] { nu $"($env.HOME)/.config/dotfiles/knob-action" set-mode $mode }
+export def --wrapped theme-switcher [...$rest] { nu $"($env.HOME)/.config/dotfiles/theme-switcher" ...$rest }

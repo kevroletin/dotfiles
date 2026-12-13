@@ -9,8 +9,8 @@ Config {
   -- font = "xft:BlexMono Nerd Font"
   , textOffset = 1
 
-  , bgColor = "#eee8d5"
-  , fgColor = "#112c36"
+  , bgColor = "#000f13"
+  , fgColor = "#ccc6b7"
 
   -- Part of ordering trayer on top of xmobar
   -- https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Util-Hacks.html#g:3
@@ -34,8 +34,8 @@ Config {
           , "--Low"      , "20"               -- units: %
           , "--High"     , "80"               -- units: %
           , "--low"      , "#cc9290"
-          , "--normal"   , "#112c36"
-          , "--high"     , "#112c36"
+          , "--normal"   , "#ccc6b7"
+          , "--high"     , "#ccc6b7"
 
           , "--" -- battery specific options
                                               -- discharging status
