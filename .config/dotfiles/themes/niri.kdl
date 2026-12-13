@@ -4,7 +4,7 @@ overview {
 
 layout {
   focus-ring {
-    active-color "#dc322f"
+    active-color "#268bd2"
     inactive-color "#586e75"
   }
 }
