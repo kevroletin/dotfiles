@@ -2,6 +2,8 @@
 
 [terminal]
 osc52 = "CopyPaste"
+# nushell; /usr/bin/nu is the packaged build (cargo-deb), same as SHELL in ~/.profile.
+shell = { program = "/usr/bin/nu" }
 
 [general]
 
@@ -20,7 +22,7 @@ transparent_background_colors = true
 
 [font]
 
-size = 13.5
+size = 22
 
 normal = {
   family = "UbuntuMono Nerd Font Propo"
