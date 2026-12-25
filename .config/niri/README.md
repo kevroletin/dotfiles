@@ -94,6 +94,9 @@ their order. Script: `bin/niri-layout`.
   matugen user template `~/.config/matugen/templates/niri-backdrop.kdl`
   (registered in `~/.config/matugen/config.toml`) writes `backdrop.kdl`,
   which `config.kdl` includes. DMS regenerates it on every theme change.
+- The same template tones down the focus ring: DMS colours it with the bright
+  `primary` colour, which stands out too much on dark backgrounds, so it uses
+  `primary_container` (same hue, muted) instead.
 - No DMS blur layer; `dms/wpblur.kdl` is not included.
 
 ### Theme switching

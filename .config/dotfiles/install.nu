@@ -3,8 +3,10 @@
 let use_ssh = if ($env.USE_SSH? | is-not-empty) {
   not ($env.USE_SSH in ["false", "no", "n"])
 } else {
-  printf "Checking if github accessable through ssh"
-  ^ssh -T git@github.com | complete | get stderr | str contains success
+  print "Checking if github is accessible through ssh"
+  # BatchMode: never prompt (the output goes through `complete`, so a prompt
+  # would be invisible); accept-new: trust github.com's key on first contact.
+  ^ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -T git@github.com | complete | get stderr | str contains success
 }
 let editor = $env.EDITOR? | default "vim"
 let difftool = $env.DIFF_TOOL? | default "meld"
@@ -20,13 +22,13 @@ def dbg [] {
 }
 
 def assert_fake_home [] {
-  if (($env.FAKE_HOME | is-empty)
+  if (($env.FAKE_HOME? | is-empty)
       or ($env.FAKE_HOME != $env.HOME)
-      or ($env.FAKE_HOME == $env.OLD_HOME)
+      or ($env.FAKE_HOME == $env.OLD_HOME?)
       or ($env.PWD != $env.FAKE_HOME)
      ) {
     error make {
-      msg: $"This command wants FAKE_HOME. ($env.HOME) ($env.FAKE_HOME) ($env.PWD)"
+      msg: $"This command wants FAKE_HOME. ($env.HOME) ($env.FAKE_HOME?) ($env.PWD)"
     }
   }
 }
@@ -60,7 +62,7 @@ def fake_home_env [] {
 def create_fake_home [] {
   let new_env = fake_home_env
   rm -rf $new_env.FAKE_HOME
-  mkdir p $new_env.FAKE_HOME
+  mkdir $new_env.FAKE_HOME
   $new_env
 }
 
@@ -68,9 +70,11 @@ def with-old-home [it] {
   with-env { HOME: $env.OLD_HOME } $it
 }
 
+# $editor may carry arguments, e.g. "code --wait".
 def open-in-editor [file] {
+  let cmd = $editor | split row --regex '\s+' | where { is-not-empty }
   with-old-home {
-    run-external $editor $file
+    run-external ($cmd | first) ...($cmd | skip 1) $file
   }
 }
 
@@ -102,7 +106,7 @@ def interactive_link_mr [] {
 
   let options = do { cd .config/mr/available.d; ls } | get name
   let msg = $'mr tool manages groups of repositories
-this configs has several groups defined, choose which ones to use:
+these configs have several groups defined, choose which ones to use:
 '
   let res = $options | interactive_dialog $msg
   $res | each { |choice|
@@ -116,14 +120,16 @@ this configs has several groups defined, choose which ones to use:
 def fix_vcsh_absolute_links [] {
   assert_fake_home
   cd ".config/vcsh/repo.d/"
-  let $a = $env.FAKE_HOME
-  let $b = $env.OLD_HOME
+  let a = $env.FAKE_HOME
+  let b = $env.OLD_HOME
   ls -a **/* | where type == file | get name | each { |file|
     let is_text_file = ^file $file | str contains text
     if ($is_text_file) {
-      let temp = mktemp
-      open -r $file | each { str replace $a $b } | save -f -r $temp
-      mv -f $temp $file
+      # Rewritten in place, so the file keeps its mode (hooks stay executable).
+      let content = open -r $file
+      if ($content | str contains $a) {
+        $content | str replace --all $a $b | save -f -r $file
+      }
     }
   }
 }
@@ -198,7 +204,7 @@ def compute_dir_conflicts [--ls-res: table, --file-conflicts: table] {
   }
 }
 
-def interactiv_resolve_conflicts [] {
+def interactive_resolve_conflicts [] {
   assert_fake_home
 
   let ls_res = ls -a **/*
@@ -296,40 +302,47 @@ Edit the list below to specify which files to diff:
   }
 
   # generate resulting script
-  let $res_script = do {
-    let $res = "do.nu"
-    let header = $'#!/usr/bin/env nu
+  let res_script = do {
+    let res = "do.nu"
+    # The helpers are a raw string: nothing in them is interpolated here.
+    let helpers = r#'
+# Copy a file from the fake home into place. A file already at the target
+# goes to the trash first, so it can be restored.
+def replace-file [from: path, to: path] {
+  print $"file: ($from) -> ($to)"
+  mkdir ($to | path dirname)
+  if ($to | path exists) {
+    print $"  trashing existing ($to)"
+    rm --trash $to
+  }
+  cp $from $to
+}
 
-cd "($env.FAKE_HOME)"
+# Same for a directory (a git repo): an existing one goes to the trash as a
+# whole, then the new one is copied. If trashing fails the script stops,
+# rather than copying into the old directory.
+def replace-dir [from: path, to: path] {
+  print $"dir: ($from) -> ($to)"
+  mkdir ($to | path dirname)
+  if ($to | path exists) {
+    print $"  trashing existing ($to)"
+    rm -r --trash $to
+  }
+  cp -r $from $to
+}
 
-' | save -f $res
+'#
+    $"#!/usr/bin/env nu\n\ncd ($env.FAKE_HOME | to nuon)\n" + $helpers | save -f $res
 
-    $repos | each {
+    # Paths are written with `to nuon`, so any character in a name is quoted safely.
+    def call [cmd: string] {
       let from = $in
-      let to = ($in | to_old_path)
+      $"($cmd) ($from | to nuon) ($from | to_old_path | to nuon)"
+    }
 
-      [ $'try { rm -r "($to)" }'
-      , $'cp -r "($from)" "($to)"']
-    } | dbg | flatten | uniq | save --append $res
-
-    "\n" | save --append $res
-
-    $clean_files | each {
-      let from = $in
-      let to = ($in | to_old_path)
-
-      [ $'mkdir "($to | path dirname)"'
-      , $'cp "($from)" "($to)"']
-    } | dbg | flatten | uniq | save --append $res
-
-    "\n" | save --append $res
-
-    $conflict_files | each {
-      let from = $in
-      let to = ($in | to_old_path)
-
-      $'cp "($from)" "($to)"'
-    } | dbg | save --append $res
+    $repos | each { call replace-dir } | uniq | str join "\n" | $in + "\n\n" | save --append $res
+    $clean_files | each { call replace-file } | uniq | str join "\n" | $in + "\n\n" | save --append $res
+    $conflict_files | each { call replace-file } | uniq | str join "\n" | $in + "\n" | save --append $res
 
     $res 
   }
@@ -346,7 +359,7 @@ cd "($env.FAKE_HOME)"
 
 def "main continue" [] {
   with-existing-fake-home {
-    interactiv_resolve_conflicts
+    interactive_resolve_conflicts
   }
   ignore
 }
@@ -361,11 +374,12 @@ def "main clone" [] {
 def "main install" [] {
   with-new-fake-home {
     clone_into_fake_home
-    interactiv_resolve_conflicts
+    interactive_resolve_conflicts
   }
   ignore
 }
 
+# Install the dotfiles: clone them into a fake home, review, then copy them in.
 def main [] {
-  "Execute one of the subcommands"
+  help main
 }
