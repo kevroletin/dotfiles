@@ -1,5 +1,114 @@
-Win + 1-0 should switch between windows of the same workspace.
+# niri setup
 
-Windows get either automatically assigned number indexes of manually assigned number tags.
+niri 26.04 with DankMaterialShell (DMS). This file lists what the setup is
+meant to do and where each piece lives. Requirements below were set up on
+2026-12-25.
 
-Workspaces get named tags
+## Requirements
+
+### Workspaces are named tags
+
+- No numbered workspaces in `config.kdl`. Workspaces are created and found by
+  name ("tag"), e.g. `feature 01`.
+- Declared up front only where something depends on them: `notes` (Obsidian
+  opens there), `chat` (Slack opens there) and `scratch` (hidden home of the
+  quake terminal).
+- Any name works, including `#` for GitHub issues (`#123 fix login`), except
+  plain numbers (niri reads them as a workspace index) and `[N]`, which is
+  how untagged workspaces are shown in the pickers, the bar and the overview.
+
+| Keys | Action |
+|---|---|
+| Win+G | Jump to an existing tag; rofi accepts as soon as one match is left, unknown names are ignored |
+| Win+Ctrl+G | Switch to a tag, or create it when the name is new (Ctrl+Enter forces a new name that partly matches) |
+| Win+Shift+G | Move the focused column to a tag (created if new) |
+| Win+Alt+G | Rename the current tag; an empty name drops it |
+
+Script: `bin/niri-tag` (`niri-tag list` prints the picker entries). which-key
+also has `gw` (new/switch), `gr` (rename), `gd` (drop tag).
+
+### Tags on the overview
+
+- The overview (Win+O) shows a list of tags at the left edge, top to bottom in
+  overview order, with the current one highlighted and window counts.
+  Clicking a row switches to it. It is hidden outside the overview.
+- DMS plugin: `~/.config/DankMaterialShell/plugins/niriTags/`, added as a
+  desktop widget with "Show on overview only". Move it with
+  `dms ipc call desktopWidget edit`.
+
+### Tags in the bar
+
+- The DMS bar shows one pill per workspace tag (untagged ones as `[N]`),
+  highlighting the current one. Empty workspaces and `scratch` are left out.
+  Clicking a pill switches to it.
+- DMS plugin: `~/.config/DankMaterialShell/plugins/niriTagsBar/`, placed in
+  the bar's left section. DMS's own workspace switcher is still in the bar
+  config but disabled (`enabled: false`), so it can be switched back on.
+
+### Navigation keys
+
+| Keys | Action |
+|---|---|
+| Win+1 … Win+9 | Focus the Nth window of the current workspace in layout order (by column, then top to bottom; floating last). Past the last window, the last one is focused. Script: `bin/niri-win` |
+| Win+J / Win+K | Overview closed: window below / above in the column. Overview open: workspace below / above. Script: `bin/niri-jk` |
+| Win+Shift+J / Win+Shift+K | Move the window down / up within its column |
+| Win+U, Win+Down / Win+I, Win+Up | Workspace below / above |
+| Win+Shift+U, Win+Shift+Down / Win+Shift+I, Win+Shift+Up | Move the column to the workspace below / above |
+| Win+0 | Go to the `chat` workspace; on `chat` already, back to the previous workspace. Script: `bin/niri-ws-toggle` |
+| Win+Shift+0 | Move the focused column to `chat` (focus follows) |
+| Win+V | Window list of the current workspace (`~/.config/dotfiles/which-key window-list`) |
+| Win+Shift+V | All windows (`rofi -show window`) |
+
+Toggling floating has no key; it is which-key `wf` (window > toggle float).
+
+### Layouts (which-key)
+
+One-shot arrangements of the tiled windows on the current workspace, keeping
+their order. Script: `bin/niri-layout`.
+
+- `lt` tiling: xmonad Tall, the focused window as a 50% master column on the
+  left, the rest stacked in one 50% column on the right.
+- `lc` columns: one column per window, equal widths filling the screen.
+- `ll` normal: one column per window, each full width.
+
+### Look and DMS integration
+
+- All DMS-generated files in `dms/` are included in `config.kdl`.
+- Gaps: 8 px between windows (DMS gaps override), matching the bar's 8 px
+  side insets. The bar touches the top of the screen (bar spacing 0, length
+  padding 8 in DMS settings).
+- The overview backdrop colour follows the DMS dynamic (wallpaper) palette:
+  matugen user template `~/.config/matugen/templates/niri-backdrop.kdl`
+  (registered in `~/.config/matugen/config.toml`) writes `backdrop.kdl`,
+  which `config.kdl` includes. DMS regenerates it on every theme change.
+- No DMS blur layer; `dms/wpblur.kdl` is not included.
+
+### Theme switching
+
+- `~/.config/dotfiles/theme-switcher` asks niri to reload its config after
+  each switch (`niri msg action load-config-file`), so included colour files
+  are picked up.
+- The Solarized include (`~/.config/dotfiles/themes/niri.kdl`) is commented
+  out at the end of `config.kdl`; `~` works in niri include paths.
+
+### Quake terminal
+
+- Win+Q toggles a floating Alacritty (`bin/niri-quake`) between the
+  current workspace and `scratch`. It returns the terminal to the workspace by
+  name, so it works with tags.
+
+## Files
+
+| Path | What |
+|---|---|
+| `config.kdl` | Main config |
+| `dms/*.kdl` | Generated by DMS, don't edit |
+| `backdrop.kdl` | Generated by matugen, don't edit |
+| `bin/niri-tag`, `bin/niri-win`, `bin/niri-jk`, `bin/niri-layout`, `bin/niri-quake`, `bin/niri-ws-toggle` | Scripts used by the keys above (not on `PATH`; called by full path) |
+| `config.kdl.before-tags` | Backup from before the switch to tags |
+
+## Not done yet
+
+- Manually assigned number tags for windows (from the original
+  notes below). Win+1–9 use automatic positions only; Win+0 goes to `chat`.
+

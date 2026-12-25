@@ -1,0 +1,13 @@
+{
+    "id": "niriTagsBar",
+    "name": "Niri Tags (bar)",
+    "description": "Workspace switcher for niri tags: one pill per tag, hiding 'scratch' and empty workspaces.",
+    "version": "1.0.0",
+    "author": "Vasilii Kevroletin",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./NiriTagsBar.qml",
+    "icon": "label",
+    "requires_dms": ">=1.2.0",
+    "permissions": ["settings_read"]
+}

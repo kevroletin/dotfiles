@@ -1,0 +1,13 @@
+#!/usr/bin/env nu
+#
+# niri-ws-toggle NAME: go to workspace NAME, or back to the previous
+# workspace when NAME is already focused. Win+0 uses it for "chat".
+
+def main [name: string] {
+  let current = ^niri msg --json workspaces | from json | where is_focused | get -o 0.name
+  if $current == $name {
+    ^niri msg action focus-workspace-previous
+  } else {
+    ^niri msg action focus-workspace $name
+  }
+}

@@ -1,0 +1,9 @@
+# User matugen templates. DMS also runs these when it regenerates the
+# dynamic theme (Settings → Theme → "Run user templates", on by default).
+
+# Required by matugen when it is run directly.
+[config]
+
+[templates.niri-backdrop]
+input_path = '~/.config/matugen/templates/niri-backdrop.kdl'
+output_path = '~/.config/niri/backdrop.kdl'

@@ -1,0 +1,136 @@
+#!/usr/bin/env nu
+#
+# niri-tag: work with niri workspaces by name ("tags") through a rofi picker.
+#
+#   niri-tag          switch to a tag; a new name creates the workspace
+#   niri-tag jump     switch to an existing tag; jumps as soon as one is left
+#   niri-tag move     move the focused column to a tag (created if new)
+#   niri-tag rename   rename the focused workspace; an empty name drops the tag
+#
+# In the picker, Enter takes the highlighted entry. To create a tag whose
+# name partly matches an existing one, type it and press Ctrl+Enter.
+
+# Workspaces kept out of the picker (the quake terminal lives on "scratch").
+const HIDDEN = ["scratch"]
+
+def niri-json [what: string] {
+  ^niri msg --json $what | from json
+}
+
+def --wrapped act [...args: string] {
+  ^niri msg action ...$args
+}
+
+# Seconds since niri start, as a float, for sorting.
+def ts-seconds [] {
+  $in.secs + $in.nanos / 1_000_000_000
+}
+
+# Picker entries: named workspaces, plus unnamed ones that hold windows
+# (shown as "[<idx>]"). Most recently used first; the focused one last.
+def entries [] {
+  let windows = niri-json windows
+  niri-json workspaces
+  | where {|w| $w.name not-in $HIDDEN }
+  | each {|w|
+      let mine = $windows | where workspace_id == $w.id
+      {
+        label: (if $w.name != null { $w.name } else { $"[($w.idx)]" })
+        # A numeric name would be read as an index, so use the index for those.
+        ref: (if $w.name != null and $w.name !~ '^\d+$' { $w.name } else { $w.idx | into string })
+        named: ($w.name != null)
+        windows: ($mine | length)
+        focused: $w.is_focused
+        last_used: (if ($mine | is-empty) { 0 } else { $mine | get focus_timestamp | each { ts-seconds } | math max })
+      }
+    }
+  | where {|e| $e.named or $e.windows > 0 }
+  | sort-by -r last_used
+  | sort-by focused
+}
+
+# Show a rofi menu; returns the chosen or typed line, or null on Escape.
+# Extra rofi flags can be passed after the lines.
+def pick [prompt: string, lines: list<string>, ...rofi_flags: string] {
+  let res = $lines | str join "\n" | ^rofi -dmenu -i -p $prompt -window-title $"niri-tag ($prompt)" ...$rofi_flags | complete
+  if $res.exit_code != 0 { return null }
+  let choice = $res.stdout | str trim
+  if ($choice | is-empty) { null } else { $choice }
+}
+
+# niri reads a bare number as a workspace index, so a tag must not be one.
+# "[<idx>]" is how the picker shows untagged workspaces, so it's reserved too.
+# Anything else is fine, e.g. "#123" for a GitHub issue.
+def check-tag [name: string] {
+  if ($name =~ '^\d+$') or ($name =~ '^\[\d+\]$') {
+    ^notify-send "niri-tag" $"'($name)' can't be a tag: plain numbers and [N] are reserved"
+    exit 1
+  }
+}
+
+# Name the empty workspace niri keeps at the end of the focused output and
+# return the new tag. niri then adds a fresh empty workspace after it.
+def create-tag [name: string] {
+  check-tag $name
+  let ws = niri-json workspaces
+  let output = $ws | where is_focused | get 0.output
+  let busy = niri-json windows | get workspace_id
+  let empty = $ws
+    | where output == $output and name == null
+    | where {|w| $w.id not-in $busy }
+    | sort-by idx
+    | last
+  act set-workspace-name --workspace ($empty.idx | into string) $name
+  $name
+}
+
+# Let the user pick a tag; returns a workspace reference, creating the tag
+# when the typed name is new. Exits quietly on Escape.
+def choose-target [prompt: string] {
+  let items = entries
+  let choice = pick $prompt ($items | get label)
+  if $choice == null { exit 0 }
+  let hit = $items | where label == $choice
+  if ($hit | is-empty) { create-tag $choice } else { $hit | get 0.ref }
+}
+
+# Switch to a tag, creating it when the name is new.
+def main [] {
+  act focus-workspace (choose-target "tag")
+}
+
+# Switch to an existing tag. rofi accepts as soon as one entry is left, and
+# names that match nothing are refused, so a typo never creates a workspace.
+def "main jump" [] {
+  let items = entries
+  let choice = pick "jump" ($items | get label) "-auto-select" "-no-custom"
+  if $choice == null { exit 0 }
+  let hit = $items | where label == $choice
+  if ($hit | is-not-empty) { act focus-workspace ($hit | get 0.ref) }
+}
+
+# Move the focused column to a tag (created if new) and follow it.
+def "main move" [] {
+  act move-column-to-workspace (choose-target "move to")
+}
+
+# Rename the focused workspace. An empty name removes the tag; niri then
+# drops the workspace once it has no windows.
+def "main rename" [] {
+  let current = niri-json workspaces | where is_focused | get 0.name
+  # No list entries, so Enter returns exactly what was typed.
+  let res = "" | ^rofi -dmenu -p "rename" -filter ($current | default "") -window-title "niri-tag rename" | complete
+  if $res.exit_code != 0 { exit 0 }
+  let name = $res.stdout | str trim
+  if ($name | is-empty) {
+    if $current != null { act unset-workspace-name }
+  } else {
+    check-tag $name
+    act set-workspace-name $name
+  }
+}
+
+# Print the picker entries, for debugging.
+def "main list" [] {
+  entries
+}

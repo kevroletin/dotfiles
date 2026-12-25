@@ -1,6 +1,0 @@
-[services.my-server]
-type = "sftp"
-host = "192.168.0.100"
-user = "pc"
-port = 4493
-password = "195279"

@@ -70,6 +70,13 @@ def set_theme [style --wallpaper-style:string] {
   set_alacritty_theme $style
   set_rofi_theme $style
   set_random_wallpaper ($wallpaper_style | default $style)
+  reload_niri
+}
+
+# niri may miss changes to included files (themes/niri.kdl), so ask it to
+# re-read the config. Ignore failures, e.g. when not running under niri.
+def reload_niri [] {
+  try { ^niri msg action load-config-file }
 }
 
 def restart_deamons [] {

@@ -1,0 +1,31 @@
+#!/usr/bin/env nu
+#
+# niri-win N: focus the Nth window (1-based) of the focused workspace.
+#
+# Windows are ordered as they sit in the scrolling layout: by column, then
+# top to bottom inside a column. Floating windows come after the tiled ones.
+# If the workspace has fewer than N windows, the last one is focused.
+
+def main [n: int] {
+  if $n < 1 {
+    error make {msg: "N must be 1 or more"}
+  }
+  let ws = ^niri msg --json workspaces | from json | where is_focused | get 0.id
+  let windows = ^niri msg --json windows
+    | from json
+    | where workspace_id == $ws
+    | each {|w|
+        # pos_in_scrolling_layout is [column, row] for tiled windows and null for floating ones.
+        let pos = $w.layout.pos_in_scrolling_layout
+        {
+          id: $w.id
+          floating: $w.is_floating
+          column: ($pos | get -o 0 | default 0)
+          row: ($pos | get -o 1 | default 0)
+        }
+      }
+    | sort-by floating column row
+  if ($windows | is-empty) { return }
+  let target = $windows | get ([$n ($windows | length)] | math min | $in - 1)
+  ^niri msg action focus-window --id ($target.id | into string)
+}

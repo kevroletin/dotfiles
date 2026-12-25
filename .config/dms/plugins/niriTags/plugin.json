@@ -1,0 +1,13 @@
+{
+    "id": "niriTags",
+    "name": "Niri Tags",
+    "description": "Lists niri workspace tags top to bottom, in overview order, with the focused one highlighted. Meant for 'Show on overview only'.",
+    "version": "1.0.0",
+    "author": "Vasilii Kevroletin",
+    "type": "desktop",
+    "capabilities": ["desktop-widget"],
+    "component": "./NiriTags.qml",
+    "icon": "label",
+    "requires_dms": ">=1.2.0",
+    "permissions": ["settings_read"]
+}

@@ -5,6 +5,10 @@ use nu/dot/sys *
 use nu/dot/theme *
 use std/log *
 
+def todo [] {
+    print "Not implemented"
+}
+
 def yes_no [$msg $act] {
   "yes\nno" | rofi -theme-str 'entry { placeholder: "yes"; }' -l 2 -dmenu -p $msg | each {
     if ($in =~ "yes") {
@@ -195,77 +199,39 @@ let keys = {
             let len = (ls ~/bin/xray/conf/*.json | length)
             notify-send $"Fetched ($len) vpn configs"
           }]
-      l: [language { || 
-            if (~/bin/xkb-switch -l | lines | length) < 2 {
-              setxkbmap -layout 'us,ru' -variant ',winkeys,winkeys' -option 'grp:shifts_toggle,grp_led:scroll,compose:ralt,terminate:ctrl_alt_bksp'
-            }
-            /home/behemoth/bin/xkb-switch -n
-      }]
     }
   }
   d: {
     group: decrease
     keys: {
       b: [brightness { || less-brightness }]
-      g: [gaps { || xmonadctl layout-spacing-inc }]
-      o: [opacity { || less-opacity }]
       v: [volume { ||
             ^pactl set-sink-volume @DEFAULT_SINK@ -3%
             date now | save -f  ~/.local/share/dotfiles/volume-indicator-wakeup
           }]
-      w: {
-        group: window
-        keys: {
-          s: [size { || (^xmonadctl window-shrink) }]
-          w: [width { || (^xmonadctl window-shrink-horiz) }]
-          h: [height { || (^xmonadctl window-shrink-vert) }]
-        }
-      }
     }
   }
   i: {
     group: increase
     keys: {
       b: [brightness { || more-brightness }]
-      g: [gaps { || xmonadctl layout-spacing-inc }]
-      o: [opacity { || more-opacity }]
       v: [volume { ||
            ^pactl set-sink-volume @DEFAULT_SINK@ +3%
            date now | save -f  ~/.local/share/dotfiles/volume-indicator-wakeup
          }]
-      w: {
-        group: window
-        keys: {
-          s: [size { || (^xmonadctl window-expand) }]
-          w: [width { || (^xmonadctl window-expand-horiz) }]
-          h: [height { || (^xmonadctl window-expand-vert) }]
-        }
-      }
     }
   }
   l: {
     group: layout
     keys: {
-      l: [next { || xmonadctl "layout-next" }]
-      m: ["maximized with gaps" { || xmonadctl "layout-set-sfull" }]
-      M: [Maximized { || xmonadctl "layout-set-full" }]
-      t: [tiling { || xmonadctl "layout-set-stall" }]
-      T: ["toggle float" { || xmonadctl "layout-toggle-float" }]
-      e: ["enlarge (maximize focused)" { || xmonadctl "layout-toggle-focused-maximize" }]
-      f: ["float" { || xmonadctl "layout-set-float" }]
-      g: {
-        group: "gaps"
-        keys: {
-          "1": ["size 1" { || xmonadctl "layout-spacing-set-1" }]
-          "2": ["size 2" { || xmonadctl "layout-spacing-set-2" }]
-          "3": ["size 3" { || xmonadctl "layout-spacing-set-3" }]
-          "4": ["size 4" { || xmonadctl "layout-spacing-set-4" }]
-          "5": ["size 5" { || xmonadctl "layout-spacing-set-5" }]
-          t: [toggle { || xmonadctl "layout-spacing-toggle" }]
-          i: [increase { || xmonadctl layout-spacing-inc }]
-          d: [decrease { || xmonadctl layout-spacing-dec }]
-        }
-      }
+      # takes all the windows from the workspace an arranges them similarly to xmonad's
+      # tiling layout with the focused window in the master area of the layout on the left
+      t: [tiling { || ~/.config/niri/bin/niri-layout tall }]
+      # takes all the windows from the workspace an arranges them in columns of equali size
+      # to fit the screen in the same order they are in the workspace
+      c: [columns { || ~/.config/niri/bin/niri-layout columns }]
+      # expands each window to occupy the whole screen
+      l: [normal { || ~/.config/niri/bin/niri-layout normal }]
     }
   }
   s: {
@@ -321,12 +287,6 @@ let keys = {
   t: {
     group: toggle
     keys: {
-      w: {
-        group: window
-        keys: {
-          o: [opacity { || sleep 0.1sec; picom-trans -t -c 95} ]
-        }
-      }
       g: [gaps { || xmonadctl "layout-spacing-toggle" }]
       s: [style { || theme-switcher "toggle" }]
       o: [opacity { || toggle-opacity }]
@@ -411,11 +371,18 @@ let keys = {
   w: {
     group: window
     keys: {
-      h: [hide { || xmonadctl "layout-hide-window" }]
       w: [widen { || sleep 0.5sec; niri msg action set-column-width 2800 }]
-      r: [restore { || xmonadctl "layout-restore-hidden-windor" }]
+      f: ["toggle float" { || niri msg action toggle-window-floating }]
       l: [list { || window_list }]
       L: [list { || rofi -show window }]
+    }
+  }
+  g: {
+    group: "workspace tags"
+    keys: {
+      g: ["new/switch" { || ~/.config/niri/bin/niri-tag }]
+      r: ["rename" { || ~/.config/niri/bin/niri-tag rename }]
+      d: [delete { || niri msg action unset-workspace-name }]
     }
   }
 }
@@ -457,23 +424,13 @@ def interact [] {
   $key_list | get $selection
 }
 
-def with-restore-keymap [act] {
-  try {
-    do $act
-  }
-  setxkbmap -layout 'us,ru' -variant ',winkeys,winkeys' -option 'grp:shifts_toggle,grp_led:scroll,compose:ralt,terminate:ctrl_alt_bksp'
-}
-
 def main [] {
-  setxkbmap -layout 'us'
-  with-restore-keymap {
-    let res = interact
+  let res = interact
 
-    $res.key | store_key "which-key.last-action"
+  $res.key | store_key "which-key.last-action"
 
-    do $res.act
-    ignore
-  }
+  do $res.act
+  ignore
 }
 
 def "main repeat" [] {
@@ -490,17 +447,15 @@ def "main list" [] {
 }
 
 def "main continue" [] {
-  with-restore-keymap {
-    let inp_key = $in | parse "{keys}\t{_}" | get keys | first
-    info $"($inp_key)"
-    if ($inp_key | is-not-empty) {
-      $key_list | where key == $inp_key | first | each {
-        $in.key | store_key "which-key.last-action"
-        do $in.act
-      }
+  let inp_key = $in | parse "{keys}\t{_}" | get keys | first
+  info $"($inp_key)"
+  if ($inp_key | is-not-empty) {
+    $key_list | where key == $inp_key | first | each {
+      $in.key | store_key "which-key.last-action"
+      do $in.act
     }
-    $key_txt_lines | to text | save -f $"($env.HOME)/.config/dotfiles/which-key.list.txt"
   }
+  $key_txt_lines | to text | save -f $"($env.HOME)/.config/dotfiles/which-key.list.txt"
 }
 
 def "main window-list" [--bring] {

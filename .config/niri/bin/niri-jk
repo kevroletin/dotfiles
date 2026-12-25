@@ -1,0 +1,13 @@
+#!/usr/bin/env nu
+#
+# niri-jk down|up: in the overview, switch workspaces; otherwise move focus
+# between the windows of the current column. Bound to Win+J / Win+K.
+
+def main [direction: string] {
+  if $direction not-in [down up] {
+    error make {msg: "usage: niri-jk down|up"}
+  }
+  let in_overview = ^niri msg --json overview-state | from json | get is_open
+  let target = if $in_overview { "workspace" } else { "window" }
+  ^niri msg action $"focus-($target)-($direction)"
+}

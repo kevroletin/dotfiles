@@ -1,0 +1,17 @@
+#!/bin/sh
+id=$(niri msg --json windows | jq -r '.[] | select(.app_id=="quake") | .id' | head -n1)
+
+if [ -z "$id" ]; then
+  alacritty --class quake &
+  exit
+fi
+
+focused=$(niri msg --json focused-window | jq -r '.id // empty')
+
+if [ "$id" = "$focused" ]; then
+  niri msg action move-window-to-workspace --window-id "$id" --focus false scratch
+else
+  ws=$(niri msg --json workspaces | jq -r '.[] | select(.is_focused) | .name // .idx')
+  niri msg action move-window-to-workspace --window-id "$id" --focus false "$ws"
+  niri msg action focus-window --id "$id"
+fi

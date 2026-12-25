@@ -9,36 +9,13 @@ cww	configure/connect > wacom Tablet > full
 ct	configure/connect > tunnel
 cv	configure/connect > vpn
 cV	configure/connect > Update configs
-cl	configure/connect > language
 db	decrease > brightness
-dg	decrease > gaps
-do	decrease > opacity
 dv	decrease > volume
-dws	decrease > window > size
-dww	decrease > window > width
-dwh	decrease > window > height
 ib	increase > brightness
-ig	increase > gaps
-io	increase > opacity
 iv	increase > volume
-iws	increase > window > size
-iww	increase > window > width
-iwh	increase > window > height
-ll	layout > next
-lm	layout > maximized with gaps
-lM	layout > Maximized
 lt	layout > tiling
-lT	layout > toggle float
-le	layout > enlarge (maximize focused)
-lf	layout > float
-lg1	layout > gaps > size 1
-lg2	layout > gaps > size 2
-lg3	layout > gaps > size 3
-lg4	layout > gaps > size 4
-lg5	layout > gaps > size 5
-lgt	layout > gaps > toggle
-lgi	layout > gaps > increase
-lgd	layout > gaps > decrease
+lc	layout > columns
+ll	layout > normal
 sd	style > dark
 sD	style > late-dark
 sl	style > light
@@ -74,7 +51,6 @@ oS	open > screenshots
 os	open > screenshots
 ow	open > workspace
 oW	open > edit workspaces
-two	toggle > window > opacity
 tg	toggle > gaps
 ts	toggle > style
 to	toggle > opacity
@@ -95,8 +71,10 @@ uS	utils > screenshot screen
 uo	utils > ocr
 urr	utils > screen recorder > start
 urc	utils > screen recorder > cancell
-wh	window > hide
 ww	window > widen
-wr	window > restore
+wf	window > toggle float
 wl	window > list
 wL	window > list
+gg	workspace tags > new/switch
+gr	workspace tags > rename
+gd	workspace tags > delete

@@ -1,0 +1,111 @@
+#!/usr/bin/env nu
+#
+# niri-layout: one-shot arrangements of the tiled windows on the focused
+# workspace. Floating windows are left alone. Window order is kept.
+#
+#   niri-layout tall      xmonad Tall: focused window as a 50% master column
+#                         on the left, the others stacked in one column right
+#   niri-layout columns   one column per window, equal widths filling the screen
+#   niri-layout normal    one column per window, each the full screen width
+
+def --wrapped act [...args: string] {
+  ^niri msg action ...$args
+}
+
+# Tiled windows of the focused workspace with their [column, row] position,
+# in layout order.
+def tiled [] {
+  let ws = ^niri msg --json workspaces | from json | where is_focused | get 0.id
+  ^niri msg --json windows
+  | from json
+  | where workspace_id == $ws and not is_floating
+  | each {|w|
+      let pos = $w.layout.pos_in_scrolling_layout
+      {id: $w.id, column: ($pos | get 0), row: ($pos | get 1)}
+    }
+  | sort-by column row
+}
+
+def focus [id: int] {
+  act focus-window --id ($id | into string)
+}
+
+# Give every window its own column, keeping the order. In each column the
+# bottom window is expelled first, so the windows land in their old order.
+def split-columns [] {
+  loop {
+    let stacked = tiled | where row > 1
+    if ($stacked | is-empty) { break }
+    focus ($stacked | sort-by row | last | get id)
+    act expel-window-from-column
+  }
+  # Tabbed columns would hide windows; show each column normally.
+  for w in (tiled) {
+    focus $w.id
+    act set-column-display normal
+    act reset-window-height
+  }
+}
+
+# Run a layout, then give focus back to the window that had it.
+def keep-focus [layout: closure] {
+  let focused = ^niri msg --json focused-window | from json
+  do $layout
+  if $focused != null { focus $focused.id }
+}
+
+def main [] {
+  print "usage: niri-layout tall|columns|normal"
+}
+
+def "main normal" [] {
+  keep-focus {||
+    split-columns
+    for w in (tiled) {
+      focus $w.id
+      act set-column-width "100%"
+    }
+  }
+}
+
+def "main columns" [] {
+  keep-focus {||
+    split-columns
+    let windows = tiled
+    if ($windows | is-empty) { return }
+    let width = $"(100 / ($windows | length))%"
+    for w in $windows {
+      focus $w.id
+      act set-column-width $width
+    }
+    act focus-column-first
+  }
+}
+
+def "main tall" [] {
+  let master = ^niri msg --json focused-window | from json
+  if $master == null or $master.is_floating { return }
+  keep-focus {||
+    split-columns
+    # Master goes to the left.
+    focus $master.id
+    act move-column-to-first
+    let count = tiled | length
+    if $count == 1 {
+      act set-column-width "100%"
+      return
+    }
+    act set-column-width "50%"
+    # Pull every column right of the second one into the second (the stack).
+    act focus-column "2"
+    for _ in 3..$count {
+      act consume-window-into-column
+    }
+    act set-column-width "50%"
+    for w in (tiled | where column == 2) {
+      focus $w.id
+      act reset-window-height
+    }
+    act focus-column-first
+  }
+}
