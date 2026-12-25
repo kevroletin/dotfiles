@@ -1,6 +1,7 @@
 #!/usr/bin/env nu
 #
-# niri-win N        focus column N (1-based) of the focused workspace
+# niri-win N        focus column N (1-based) of the focused workspace;
+#                   again on the focused column cycles through its windows
 # niri-win move N   move the focused column to position N
 #
 # Numbers are columns of the scrolling layout, left to right; windows
@@ -26,10 +27,20 @@ def clamp [n: int] {
   if $count == 0 { null } else { [$n $count] | math min }
 }
 
+# Focus column N; when it is already focused, cycle through its windows
+# top to bottom, wrapping around to the top.
 def main [n: int] {
   let column = clamp $n
   if $column == null { return }
-  ^niri msg action focus-column ($column | into string)
+  let focused = ^niri msg --json focused-window | from json
+  let current = if $focused == null or $focused.is_floating { null } else {
+    $focused.layout.pos_in_scrolling_layout | get 0
+  }
+  if $current == $column {
+    ^niri msg action focus-window-down-or-top
+  } else {
+    ^niri msg action focus-column ($column | into string)
+  }
 }
 
 # Move the focused column, with all its windows, to position N; the columns

@@ -10,9 +10,8 @@ meant to do and where each piece lives. Requirements below were set up on
 
 - No numbered workspaces in `config.kdl`. Workspaces are created and found by
   name ("tag"), e.g. `feature 01`.
-- Declared up front only where something depends on them: `notes` (Obsidian
-  opens there), `chat` (Slack opens there) and `scratch` (hidden home of the
-  quake terminal).
+- Default workspaces, declared up front, top to bottom: `scratch` (hidden
+  home of the quake terminal), `chat` (Slack opens there) and `main`.
 - Any name works, including `#` for GitHub issues (`#123 fix login`), except
   plain numbers (niri reads them as a workspace index) and `[N]`, which is
   how untagged workspaces are shown in the pickers, the bar and the overview.
@@ -60,7 +59,7 @@ also has `gw` (new/switch), `gr` (rename), `gd` (drop tag).
 
 | Keys | Action |
 |---|---|
-| Win+1 … Win+9 | Focus column N of the current workspace, left to right. Windows stacked or tabbed in one column share its number (niri focuses the one last used there); floating windows have no number. Past the last column, the last one is focused. Script: `bin/niri-win` |
+| Win+1 … Win+9 | Focus column N of the current workspace, left to right. Windows stacked or tabbed in one column share its number: the first press focuses the column (the window last used there), further presses cycle through its windows top to bottom and wrap around; floating windows have no number. Past the last column, the last one is focused. Script: `bin/niri-win` |
 | Win+Shift+1 … Win+Shift+9 | Move the focused column, with all its windows, to position N; the columns in between shift over. Past the last column, it goes last. Floating windows aren't moved. Script: `bin/niri-win move` |
 | Win+J / Win+K | Overview closed: window below / above in the column. Overview open: workspace below / above. Script: `bin/niri-jk` |
 | Win+Shift+J / Win+Shift+K | Move the window down / up within its column |

@@ -14,12 +14,10 @@ spawn-at-startup "~/.config/dotfiles/theme-switcher" "set-by-time"
 spawn-sh-at-startup r#". ~/.profile.d/location.sh && exec wlsunset -l "$LOCATION_LAT" -L "$LOCATION_LON" -t 4000 -T 6500"#
 
 // Workspaces are tags: create and switch with niri-tag (Mod+G). Only these
-// are declared up front, because window rules and scripts need them.
-workspace "notes"
-window-rule {
-    match app-id=r#"(?i)^obsidian$"#
-    open-on-workspace "notes"
-}
+// default ones are declared up front, top to bottom in this order.
+
+// Hidden workspace for the quake terminal (niri-quake); niri-tag hides it.
+workspace "scratch"
 
 workspace "chat"
 window-rule {
@@ -27,8 +25,7 @@ window-rule {
     open-on-workspace "chat"
 }
 
-// Hidden workspace for the quake terminal (niri-quake); niri-tag hides it.
-workspace "scratch"
+workspace "main"
 
 environment {
     ELECTRON_OZONE_PLATFORM_HINT "auto"
