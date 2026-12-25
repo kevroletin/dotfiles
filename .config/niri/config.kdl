@@ -274,6 +274,16 @@ binds {
     Mod+7 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "7"; }
     Mod+8 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "8"; }
     Mod+9 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "9"; }
+    // Move the focused window to position N (niri-win move).
+    Mod+Shift+1 hotkey-overlay-title="Move Window to Position 1..9" { spawn "~/.config/niri/bin/niri-win" "move" "1"; }
+    Mod+Shift+2 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "2"; }
+    Mod+Shift+3 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "3"; }
+    Mod+Shift+4 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "4"; }
+    Mod+Shift+5 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "5"; }
+    Mod+Shift+6 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "6"; }
+    Mod+Shift+7 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "7"; }
+    Mod+Shift+8 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "8"; }
+    Mod+Shift+9 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "9"; }
     // chat workspace: Win+0 goes there, or back to the previous workspace
     // when already on it; Win+Shift+0 sends the focused column there.
     Mod+0 hotkey-overlay-title="Chat Workspace (toggle)" { spawn "~/.config/niri/bin/niri-ws-toggle" "chat"; }

@@ -1,31 +1,63 @@
 #!/usr/bin/env nu
 #
-# niri-win N: focus the Nth window (1-based) of the focused workspace.
+# niri-win N        focus the Nth window (1-based) of the focused workspace
+# niri-win move N   move the focused window to position N
 #
 # Windows are ordered as they sit in the scrolling layout: by column, then
 # top to bottom inside a column. Floating windows come after the tiled ones.
-# If the workspace has fewer than N windows, the last one is focused.
+# If the workspace has fewer than N windows, the last one is used.
 
-def main [n: int] {
+# Windows of the focused workspace in layout order.
+def windows [] {
+  let ws = ^niri msg --json workspaces | from json | where is_focused | get 0.id
+  ^niri msg --json windows
+  | from json
+  | where workspace_id == $ws
+  | each {|w|
+      # pos_in_scrolling_layout is [column, row] for tiled windows and null for floating ones.
+      let pos = $w.layout.pos_in_scrolling_layout
+      {
+        id: $w.id
+        focused: $w.is_focused
+        floating: $w.is_floating
+        column: ($pos | get -o 0 | default 0)
+        row: ($pos | get -o 1 | default 0)
+      }
+    }
+  | sort-by floating column row
+}
+
+# The Nth window (clamped to the last one), or null on an empty workspace.
+def nth [windows: list, n: int] {
   if $n < 1 {
     error make {msg: "N must be 1 or more"}
   }
-  let ws = ^niri msg --json workspaces | from json | where is_focused | get 0.id
-  let windows = ^niri msg --json windows
-    | from json
-    | where workspace_id == $ws
-    | each {|w|
-        # pos_in_scrolling_layout is [column, row] for tiled windows and null for floating ones.
-        let pos = $w.layout.pos_in_scrolling_layout
-        {
-          id: $w.id
-          floating: $w.is_floating
-          column: ($pos | get -o 0 | default 0)
-          row: ($pos | get -o 1 | default 0)
-        }
-      }
-    | sort-by floating column row
-  if ($windows | is-empty) { return }
-  let target = $windows | get ([$n ($windows | length)] | math min | $in - 1)
+  if ($windows | is-empty) { return null }
+  $windows | get ([$n ($windows | length)] | math min | $in - 1)
+}
+
+def main [n: int] {
+  let target = nth (windows) $n
+  if $target == null { return }
   ^niri msg action focus-window --id ($target.id | into string)
+}
+
+# Move the focused window to where the Nth window is: its column goes to
+# that window's column index, shifting the others. A window stacked with
+# others is first taken out into its own column. Floating windows aren't
+# moved.
+def "main move" [n: int] {
+  let all = windows
+  let target = nth $all $n
+  let me = $all | where focused | get -o 0
+  if $target == null or $me == null or $me.id == $target.id { return }
+  if $me.floating or $target.floating { return }
+  if ($all | where column == $me.column and not floating | length) > 1 {
+    ^niri msg action expel-window-from-column
+    # niri leaves focus on the column the window came out of.
+    ^niri msg action focus-window --id ($me.id | into string)
+  }
+  # Expelling shifts columns, so look the target up again.
+  let column = windows | where id == $target.id | get 0.column
+  ^niri msg action move-column-to-index ($column | into string)
 }

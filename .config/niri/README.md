@@ -50,6 +50,7 @@ also has `gw` (new/switch), `gr` (rename), `gd` (drop tag).
 | Keys | Action |
 |---|---|
 | Win+1 … Win+9 | Focus the Nth window of the current workspace in layout order (by column, then top to bottom; floating last). Past the last window, the last one is focused. Script: `bin/niri-win` |
+| Win+Shift+1 … Win+Shift+9 | Move the focused window to position N in the same order (its column takes that column's place; a stacked window is first taken out of its column). Past the last window, it goes last. Floating windows aren't moved. Script: `bin/niri-win move` |
 | Win+J / Win+K | Overview closed: window below / above in the column. Overview open: workspace below / above. Script: `bin/niri-jk` |
 | Win+Shift+J / Win+Shift+K | Move the window down / up within its column |
 | Win+U, Win+Down / Win+I, Win+Up | Workspace below / above |
