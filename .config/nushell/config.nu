@@ -22,6 +22,11 @@ $env.config.history.file_format = "sqlite"
 $env.config.history.isolation = true
 $env.config.rm.always_trash = true
 $env.config.edit_mode = "vi"
+# Cut/copy/paste in the line editor use the system clipboard. Only nu builds
+# that know the option get it, so older ones (like /usr/bin/nu) still start cleanly.
+if "line_editor_clipboard" in ($env.config | columns) {
+    $env.config.line_editor_clipboard = "system"
+}
 $env.config.buffer_editor = "nvim"
 $env.config.cursor_shape.vi_insert = "underscore"
 $env.config.cursor_shape.vi_normal = "block"
@@ -76,6 +81,15 @@ $env.config.keybindings ++= [
     keycode: char_k
     mode: [emacs, vi_insert, vi_normal]
     event: { edit: CutToLineEnd }
+  },
+  {
+    # vi mode has no Ctrl+Y of its own (only emacs does); with
+    # line_editor_clipboard = "system" this pastes from the system clipboard.
+    name: user_paste
+    modifier: control
+    keycode: char_y
+    mode: [emacs, vi_insert, vi_normal]
+    event: { edit: PasteCutBufferBefore }
   }
 ]
 

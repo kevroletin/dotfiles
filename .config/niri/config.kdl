@@ -5,6 +5,11 @@
 // niri reloads this file automatically when you save it.
 // Full reference: https://github.com/YaLTeR/niri/wiki/Configuration:-Introduction
 
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
+
+spawn-at-startup "~/.config/dotfiles/theme-switcher" "set-by-time"
 spawn-at-startup "wlsunset" "-l" "13.75" "-L" "100.50" "-t" "4000" "-T" "6500"
 
 workspace "1"
@@ -14,11 +19,25 @@ workspace "4"
 workspace "5"
 workspace "6"
 workspace "7"
+
 workspace "8"
+window-rule {
+    match app-id=r#"(?i)^obsidian$"#
+    open-on-workspace "8"
+}
+
 workspace "9"
+window-rule {
+    match app-id=r#"(?i)^slack$"#
+    open-on-workspace "9"
+}
 
 // Hidden workspace for the terminal (put it after workspace "9")
 workspace "scratch"
+
+environment {
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+}
 
 input {
     // Win key is Mod
@@ -58,8 +77,16 @@ input {
 // }
 
 layout {
+    tab-indicator {
+        position "top"          // left, right, top, bottom
+        width 6
+        gap 6
+        place-within-column     // draw inside the column instead of beside it
+    }
+
+    always-center-single-column
     gaps 12
-    center-focused-column "never"
+    //center-focused-column "always"
 
     // Widths cycled by Win+R
     preset-column-widths {
@@ -95,6 +122,8 @@ hotkey-overlay {
 }
 
 binds {
+
+
     // ---------- Help / apps ----------
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+Space hotkey-overlay-title="Which Key" { spawn-sh r#"rofi -input ~/.config/dotfiles/which-key.list.txt -drun-use-desktop-cache -dmenu -window-title 'Which key' -cycle -matching regex -selected-row -filter '^' -auto-select | nu --stdin ~/.config/dotfiles/which-key continue"#; }
@@ -102,6 +131,7 @@ binds {
     Mod+P hotkey-overlay-title="App Launcher (DMS)" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+D hotkey-overlay-title="App Launcher (fuzzel)" { spawn "fuzzel"; }
     Mod+T hotkey-overlay-title="Terminal" { spawn "alacritty"; }
+    Mod+Shift+T hotkey-overlay-title="Spacer" { spawn "alacritty" "--class" "spacer" "-e" "sleep" "infinity"; }
 
     // Lock screen via DMS
     Super+Alt+L hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
@@ -109,12 +139,13 @@ binds {
     // ---------- Media keys ----------
     XF86MonBrightnessUp allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
-    XF86AudioMute hotkey-overlay-title="Theme Switcher" { spawn-sh "~/.config/dotfiles/theme-switcher toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
     // Needs: sudo apt install brightnessctl
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "~/.config/dotfiles/knob-action +"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "~/.config/dotfiles/knob-action -"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "~/.config/dotfiles/knob-action !"; }
+
 
     // ---------- Windows ----------
     Mod+Shift+C repeat=false { close-window; }
@@ -274,6 +305,15 @@ animations {
     //horizontal-view-movement { off; }   // scrolling left/right between columns
     //window-open { off; }
     //window-close { off; }
+}
+
+window-rule {
+    match app-id="^spacer$"
+    opacity 0.0
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+    default-column-width { proportion 0.25; }
 }
 
 // Rounded corners to match the DMS look

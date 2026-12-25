@@ -7,7 +7,7 @@ $env.config.keybindings ++= [
     event: {
       send: executehostcommand
       cmd: "
-        let clip_text = (xclip -sel clip -o)
+        let clip_text = (wl-paste)
         commandline edit --insert $clip_text
       "
     }
@@ -27,7 +27,7 @@ $env.config.keybindings ++= [
 ]
 
 $env.config.keybindings ++= [
-  # 1. "yy" - Yank whole line to system clipboard using xclip
+  # 1. "yy" - Yank whole line to system clipboard
   {
     name: system_yank_line
     modifier: none
@@ -40,7 +40,7 @@ $env.config.keybindings ++= [
           send: executehostcommand
           cmd: "
             let line = (commandline)
-            $line | xclip -selection clipboard -in
+            $line | wl-copy $in
           "
         }
       ]
@@ -49,7 +49,7 @@ $env.config.keybindings ++= [
 ]
 
 $env.config.keybindings ++= [
-  # 2. "dd" - Cut whole line to system clipboard using xclip
+  # 2. "dd" - Cut whole line to system clipboard
   {
     name: system_cut_line
     modifier: none
@@ -62,7 +62,7 @@ $env.config.keybindings ++= [
           send: executehostcommand
           cmd: "
             let line = (commandline)
-            $line | xclip -selection clipboard -in
+            $line | wl-copy $in
             commandline edit --replace ''
           "
         }
@@ -72,7 +72,7 @@ $env.config.keybindings ++= [
 ]
 
 $env.config.keybindings ++= [
-  # 3. "p" - Paste system clipboard using xclip
+  # 3. "p" - Paste system clipboard
   {
     name: system_paste_normal
     modifier: none
@@ -81,7 +81,7 @@ $env.config.keybindings ++= [
     event: {
       send: executehostcommand
       cmd: "
-        let clip = (xclip -selection clipboard -out)
+        let clip = (wl-copy -selection clipboard -out)
         commandline edit --insert $clip
       "
     }

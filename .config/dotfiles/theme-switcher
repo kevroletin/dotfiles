@@ -12,6 +12,7 @@ use std/log *
 ###
 
 def set_wallpaper [] {
+  print ([">>" dms ipc call wallpaper set $in] | str join " ")
   dms ipc call wallpaper set $in
 }
 

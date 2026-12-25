@@ -22,7 +22,7 @@ export def toggle-opacity [] {
 export def more-opacity [] { modify-opacity { |x| if ($x >= 95) { 100 } else { $x + 05 } } }
 export def less-opacity [] { modify-opacity { |x| if ($x <= 5) { 0 } else { $x - 5 } } }
 export def set-opacity [val] { modify-opacity { |_x| $val } }
-export def less-brightness [] { run-external $"($env.HOME)/bin/adjust-brightness" "-" }
-export def more-brightness [] { run-external $"($env.HOME)/bin/adjust-brightness" "+" }
+export def less-brightness [] { run-external "brightnessctl" "set" "5%-" }
+export def more-brightness [] { run-external "brightnessctl" "set" "+5%" }
 export def knob_mode [mode] { nu $"($env.HOME)/.config/dotfiles/knob-action" set-mode $mode }
 export def --wrapped theme-switcher [...$rest] { nu $"($env.HOME)/.config/dotfiles/theme-switcher" ...$rest }

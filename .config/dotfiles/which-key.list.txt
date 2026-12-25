@@ -1,11 +1,5 @@
-aV	adjust > volume (pamix)
 av	adjust > volume
 ao	adjust > opacity
-awo	adjust > window > opacity
-aws	adjust > window > size
-aww	adjust > window > width
-awh	adjust > window > height
-ag	adjust > gaps
 ab	adjust > brightness
 cc	configure/connect > wifi
 ce	configure/connect > earphones
@@ -102,6 +96,7 @@ uo	utils > ocr
 urr	utils > screen recorder > start
 urc	utils > screen recorder > cancell
 wh	window > hide
+ww	window > widen
 wr	window > restore
-ww	window > list
-wW	window > list
+wl	window > list
+wL	window > list

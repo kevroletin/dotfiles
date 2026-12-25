@@ -17,3 +17,8 @@
 # You can remove these comments if you want or leave
 # them for future reference.
 $env.NU_LIB_DIRS ++= [/home/behemoth/.config/nushell/mod]
+
+# pnpm
+$env.PNPM_HOME = "/home/behemoth/.local/share/pnpm"
+$env.PATH = ($env.PATH | split row (char esep) | prepend ($env.PNPM_HOME | path join "bin") )
+# pnpm end

@@ -48,14 +48,18 @@ def run-tests [] {
 }
 
 def xo [] {
-    xclip -o -selection clipboard
+    wl-paste
 }
 
 def xi [] {
-    to text | xclip -selection clipboard
+    to text | wl-copy $in
 }
 
 def spell_th [inp] {
   #http get $"https://en.wiktionary.org/w/index.php?title=($inp| url encode)&action=raw&section=4" | parse '{_}{{th-pron|{pron}}}{_}' | get pron | first
   http get https://en.wiktionary.org/wiki/($inp | url encode) | parse '{_}<span class="IPA">/{ipa}/</span>{_}' | get ipa | first | ~/bin/format_thai_ipa
 }
+
+alias gco = git checkout
+alias gl = git log --oneline --graph
+alias gst = git status
