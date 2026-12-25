@@ -6,25 +6,19 @@ import qs.Widgets
 import qs.Modules.DBar
 import qs.Modules.Plugins
 
-// Bar workspace switcher for niri tags (see ~/.config/niri/bin/niri-tag).
-// One pill per workspace on this bar's screen, in niri's order. Workspaces
-// without windows are left out (except the focused one), and so is
-// "scratch", where the quake terminal is parked. Click a pill to switch.
+// Name of the current niri workspace ("tag", see ~/.config/niri/bin/niri-tag)
+// on this bar's screen; untagged workspaces show as "[N]". Click it to open
+// the tag picker (niri-tag jump, as Win+G).
 //
 // Sizes, corners, font and colours follow DMS's own workspace switcher
 // ("pills" style with labels), so the widget looks like the built-in one.
 PluginComponent {
     id: root
 
-    // Workspaces never shown (the quake terminal's home).
-    readonly property var hiddenNames: ["scratch"]
-
+    // The current workspace of this bar's screen, as a one-item list.
     readonly property var tags: {
         const output = root.parentScreen?.name ?? NiriService.currentOutput;
-        const windows = NiriService.windows || [];
-        return (NiriService.allWorkspaces || [])
-            .filter(ws => (!output || ws.output === output) && !root.hiddenNames.includes(ws.name))
-            .filter(ws => ws.is_active || windows.some(w => w.workspace_id === ws.id));
+        return (NiriService.allWorkspaces || []).filter(ws => ws.is_active && (!output || ws.output === output)).slice(0, 1);
     }
 
     // Same label size as the built-in switcher.
@@ -33,26 +27,15 @@ PluginComponent {
     // Pill thickness across the bar: the built-in "slim" pill grown to fit a label.
     readonly property real pillThickness: Math.min(widgetThickness, Math.max(widgetThickness * BarMetrics.indicatorRatio("pills", "slim", false) * BarMetrics.indicatorLabelScale, Math.max(labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio))
 
-    // DMS hides a bar widget that doesn't fit next to the centre widgets, so
-    // the widget keeps within a width budget: each name gets at most
-    // maxLabelWidth, less when there are many tags, and is cut with "…".
-    readonly property real maxLabelWidth: labelSize * 9
-    readonly property real minLabelWidth: labelSize * 3
-    readonly property real maxTotalWidth: (parentScreen?.width ?? 1920) * 0.33
-    readonly property real labelWidthCap: {
-        const n = Math.max(1, tags.length);
-        const perPill = (maxTotalWidth - Theme.spacingXS * (n - 1)) / n - Theme.spacingL;
-        return Math.max(minLabelWidth, Math.min(maxLabelWidth, perPill));
-    }
+    // Long names are cut with "…" so the bar keeps room for the window list.
+    readonly property real labelWidthCap: labelSize * 14
 
     function label(ws) {
         return ws.name || ("[" + ws.idx + "]");
     }
 
-    // niri reads numbers as indices, so use the index for unnamed or numeric names.
-    function focusWorkspace(ws) {
-        const ref = ws.name && !/^\d+$/.test(ws.name) ? ws.name : String(ws.idx);
-        Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", ref]);
+    function openPicker() {
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/niri/bin/niri-tag", "jump"]);
     }
 
     component TagPill: Item {
@@ -61,7 +44,6 @@ PluginComponent {
         required property var ws
         // Vertical bars only have room for the first letter.
         property bool vertical: false
-        readonly property bool current: ws.is_active
 
         readonly property real labelWidth: vertical ? text.implicitWidth : Math.min(text.implicitWidth, root.labelWidthCap)
 
@@ -75,7 +57,8 @@ PluginComponent {
             style: BarMetrics.widgetStyle(root.barConfig)
             vertical: pill.vertical
             pressed: mouse.pressed
-            color: pill.current ? Theme.primary : mouse.containsMouse ? Qt.darker(Theme.secondaryContainer, 1.08) : Theme.secondaryContainer
+            // Plain text: no fill, only a faint hover highlight.
+            color: mouse.containsMouse ? Theme.withAlpha(Theme.widgetTextColor, Theme.stateLayerHover) : "transparent"
         }
 
         StyledText {
@@ -89,8 +72,8 @@ PluginComponent {
             horizontalAlignment: Text.AlignHCenter
             text: pill.vertical ? root.label(pill.ws).charAt(0) : root.label(pill.ws)
             font.pixelSize: root.labelSize
-            font.weight: pill.current ? Theme.fontWeightMedium : Theme.fontWeight
-            color: pill.current ? Theme.onPrimary : Theme.onSecondaryContainer
+            font.weight: Font.DemiBold
+            color: Theme.widgetTextColor
         }
 
         MouseArea {
@@ -98,7 +81,7 @@ PluginComponent {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.focusWorkspace(pill.ws)
+            onClicked: root.openPicker()
         }
     }
 

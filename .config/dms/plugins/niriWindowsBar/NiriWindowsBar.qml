@@ -14,8 +14,9 @@ import qs.Modules.Plugins
 // Titles share a width budget, so they get shorter as windows are added.
 // Click a pill to focus the window.
 //
-// Looks like the niriTagsBar widget, but uses the tertiary colours and a
-// leading separator so the two lists don't run together.
+// Other windows use the secondary-container colours the workspace pills had;
+// the focused window uses the tertiary colour. A leading separator keeps it
+// apart from the workspace name.
 PluginComponent {
     id: root
 
@@ -45,9 +46,9 @@ PluginComponent {
     // whole list stays within maxTotalWidth: each title gets at most
     // maxTitleWidth, less when there are many windows, and is cut with "…".
     // Below minTitleWidth the titles are dropped and only number and icon stay.
-    readonly property real maxTitleWidth: labelSize * 12
-    readonly property real minTitleWidth: labelSize * 2.5
-    readonly property real maxTotalWidth: (parentScreen?.width ?? 1920) * 0.35
+    readonly property real maxTitleWidth: labelSize * 20
+    readonly property real minTitleWidth: labelSize * 4
+    readonly property real maxTotalWidth: (parentScreen?.width ?? 1920) * 0.6
     // Width of a pill without its title: number, icon, gaps and padding.
     readonly property real pillChrome: labelSize + iconSize + Theme.spacingXS * 2 + Theme.spacingL
     readonly property real titleWidthCap: {
@@ -61,6 +62,29 @@ PluginComponent {
         if (!appId)
             return "";
         return Paths.getAppIcon(appId, DesktopEntries.heuristicLookup(appId));
+    }
+
+    // App name from the desktop entry ("Firefox"), else the app id.
+    function appName(appId) {
+        if (!appId)
+            return "";
+        return DesktopEntries.heuristicLookup(appId)?.name || appId;
+    }
+
+    // "App: title". A trailing " - App" / " — App" in the title is dropped
+    // (Firefox: "google.com — Mozilla Firefox" -> "Firefox: google.com"), and
+    // a title that is just the app name shows the name alone.
+    function label(w) {
+        const name = appName(w.app_id);
+        let title = (w.title || "").trim();
+        const tail = title.match(/\s+[-—–|]\s+([^-—–|]+)$/);
+        if (tail && name && tail[1].toLowerCase().includes(name.toLowerCase().split(" ").pop()))
+            title = title.slice(0, tail.index).trim();
+        if (!name)
+            return title;
+        if (!title || title.toLowerCase() === name.toLowerCase())
+            return name;
+        return name + ": " + title;
     }
 
     function focusWindow(w) {
@@ -84,7 +108,7 @@ PluginComponent {
         readonly property bool current: win.is_focused
 
         readonly property real titleWidth: (vertical || !root.showTitles) ? 0 : Math.min(title.implicitWidth, root.titleWidthCap)
-        readonly property color ink: current ? (Theme.isLightColor(Theme.tertiary, 0.5) ? Qt.rgba(0.1, 0.1, 0.1, 1) : Qt.rgba(0.97, 0.97, 0.97, 1)) : Theme.onTertiaryContainer
+        readonly property color ink: current ? (Theme.isLightColor(Theme.tertiary, 0.5) ? Qt.rgba(0.1, 0.1, 0.1, 1) : Qt.rgba(0.97, 0.97, 0.97, 1)) : Theme.onSecondaryContainer
 
         implicitWidth: vertical ? root.widgetThickness : content.implicitWidth + Theme.spacingL
         implicitHeight: vertical ? Math.max(root.pillThickness, content.implicitHeight + Theme.spacingS) : root.widgetThickness
@@ -96,7 +120,7 @@ PluginComponent {
             style: BarMetrics.widgetStyle(root.barConfig)
             vertical: pill.vertical
             pressed: mouse.pressed
-            color: pill.current ? Theme.tertiary : mouse.containsMouse ? Qt.darker(Theme.tertiaryContainer, 1.08) : Theme.tertiaryContainer
+            color: pill.current ? Theme.tertiary : mouse.containsMouse ? Qt.darker(Theme.secondaryContainer, 1.08) : Theme.secondaryContainer
         }
 
         Grid {
@@ -134,7 +158,7 @@ PluginComponent {
                 wrapMode: Text.NoWrap
                 maximumLineCount: 1
                 elide: Text.ElideRight
-                text: pill.win.title || pill.win.app_id || ""
+                text: root.label(pill.win)
                 font.pixelSize: root.labelSize
                 font.weight: pill.current ? Theme.fontWeightMedium : Theme.fontWeight
                 color: pill.ink

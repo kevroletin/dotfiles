@@ -35,22 +35,24 @@ also has `gw` (new/switch), `gr` (rename), `gd` (drop tag).
   desktop widget with "Show on overview only". Move it with
   `dms ipc call desktopWidget edit`.
 
-### Tags in the bar
+### Current tag in the bar
 
-- The DMS bar shows one pill per workspace tag (untagged ones as `[N]`),
-  highlighting the current one. Empty workspaces and `scratch` are left out.
-  Clicking a pill switches to it.
-- DMS plugin: `~/.config/DankMaterialShell/plugins/niriTagsBar/`, placed in
-  the bar's left section. DMS's own workspace switcher is still in the bar
-  config but disabled (`enabled: false`), so it can be switched back on.
+- The DMS bar shows the name of the current workspace (untagged ones as
+  `[N]`), cut with "…" when long. Clicking it opens the tag picker
+  (`niri-tag jump`, as Win+G).
+- DMS plugin: `~/.config/dms/plugins/niriTagsBar/`, placed in the bar's left
+  section. DMS's own workspace switcher is still in the bar config but
+  disabled (`enabled: false`), so it can be switched back on.
 
 ### Windows in the bar
 
-- Right after the tags, the DMS bar lists the current workspace's windows:
+- Right after the current tag, the DMS bar lists the current workspace's windows:
   column number (the N in Win+N; windows in one column share it, floating
-  windows have none), app icon and title, current window highlighted.
-  The pills use the theme's tertiary colours and start with a separator, so
-  they stand apart from the tags. Titles share a width budget (35% of the
+  windows have none), app icon, and app name with title ("Firefox: google.com";
+  a trailing " — App" in the title is dropped), current window highlighted.
+  Other windows use the same grey-tinted pills the workspace list used to
+  have; the focused window uses the theme's tertiary colour. A separator
+  keeps the list apart from the workspace name. Titles share a width budget (60% of the
   screen): they get shorter as windows are added, and with many windows only
   the number and icon stay. Clicking a pill focuses the window.
 - DMS plugin: `~/.config/dms/plugins/niriWindowsBar/`.

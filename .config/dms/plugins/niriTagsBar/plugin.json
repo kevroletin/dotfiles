@@ -1,7 +1,7 @@
 {
     "id": "niriTagsBar",
     "name": "Niri Tags (bar)",
-    "description": "Workspace switcher for niri tags: one pill per tag, hiding 'scratch' and empty workspaces.",
+    "description": "Name of the current niri workspace (tag); click to open the tag picker.",
     "version": "1.0.0",
     "author": "Vasilii Kevroletin",
     "type": "widget",
