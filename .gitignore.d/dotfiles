@@ -30,6 +30,9 @@
 !/.config/dms/plugins/niriTagsBar
 !/.config/dms/plugins/niriTagsBar/plugin.json
 !/.config/dms/plugins/niriTagsBar/NiriTagsBar.qml
+!/.config/dms/plugins/niriWindowsBar
+!/.config/dms/plugins/niriWindowsBar/plugin.json
+!/.config/dms/plugins/niriWindowsBar/NiriWindowsBar.qml
 !/.config/dotfiles
 !/.config/dotfiles/expand-template
 !/.config/dotfiles/install.nu

@@ -1,0 +1,13 @@
+{
+    "id": "niriWindowsBar",
+    "name": "Niri Windows (bar)",
+    "description": "Windows of the current niri workspace: position (Win+N), icon and title, titles shortened to fit.",
+    "version": "1.0.0",
+    "author": "Vasilii Kevroletin",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./NiriWindowsBar.qml",
+    "icon": "web_asset",
+    "requires_dms": ">=1.2.0",
+    "permissions": ["settings_read"]
+}

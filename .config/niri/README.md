@@ -45,12 +45,23 @@ also has `gw` (new/switch), `gr` (rename), `gd` (drop tag).
   the bar's left section. DMS's own workspace switcher is still in the bar
   config but disabled (`enabled: false`), so it can be switched back on.
 
+### Windows in the bar
+
+- Right after the tags, the DMS bar lists the current workspace's windows:
+  column number (the N in Win+N; windows in one column share it, floating
+  windows have none), app icon and title, current window highlighted.
+  The pills use the theme's tertiary colours and start with a separator, so
+  they stand apart from the tags. Titles share a width budget (35% of the
+  screen): they get shorter as windows are added, and with many windows only
+  the number and icon stay. Clicking a pill focuses the window.
+- DMS plugin: `~/.config/dms/plugins/niriWindowsBar/`.
+
 ### Navigation keys
 
 | Keys | Action |
 |---|---|
-| Win+1 … Win+9 | Focus the Nth window of the current workspace in layout order (by column, then top to bottom; floating last). Past the last window, the last one is focused. Script: `bin/niri-win` |
-| Win+Shift+1 … Win+Shift+9 | Move the focused window to position N in the same order (its column takes that column's place; a stacked window is first taken out of its column). Past the last window, it goes last. Floating windows aren't moved. Script: `bin/niri-win move` |
+| Win+1 … Win+9 | Focus column N of the current workspace, left to right. Windows stacked or tabbed in one column share its number (niri focuses the one last used there); floating windows have no number. Past the last column, the last one is focused. Script: `bin/niri-win` |
+| Win+Shift+1 … Win+Shift+9 | Move the focused column, with all its windows, to position N; the columns in between shift over. Past the last column, it goes last. Floating windows aren't moved. Script: `bin/niri-win move` |
 | Win+J / Win+K | Overview closed: window below / above in the column. Overview open: workspace below / above. Script: `bin/niri-jk` |
 | Win+Shift+J / Win+Shift+K | Move the window down / up within its column |
 | Win+U, Win+Down / Win+I, Win+Up | Workspace below / above |

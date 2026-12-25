@@ -263,9 +263,9 @@ binds {
     Mod+Shift+G hotkey-overlay-title="Move Column to Tag" { spawn "~/.config/niri/bin/niri-tag" "move"; }
     Mod+Alt+G   hotkey-overlay-title="Rename Tag" { spawn "~/.config/niri/bin/niri-tag" "rename"; }
 
-    // Nth window of the current workspace, in layout order (niri-win);
-    // past the last window, the last one is focused.
-    Mod+1 hotkey-overlay-title="Focus Window 1..9" { spawn "~/.config/niri/bin/niri-win" "1"; }
+    // Column N of the current workspace (niri-win); stacked windows share
+    // their column's number. Past the last column, the last one is used.
+    Mod+1 hotkey-overlay-title="Focus Column 1..9" { spawn "~/.config/niri/bin/niri-win" "1"; }
     Mod+2 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "2"; }
     Mod+3 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "3"; }
     Mod+4 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "4"; }
@@ -274,8 +274,8 @@ binds {
     Mod+7 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "7"; }
     Mod+8 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "8"; }
     Mod+9 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "9"; }
-    // Move the focused window to position N (niri-win move).
-    Mod+Shift+1 hotkey-overlay-title="Move Window to Position 1..9" { spawn "~/.config/niri/bin/niri-win" "move" "1"; }
+    // Move the focused column to position N (niri-win move).
+    Mod+Shift+1 hotkey-overlay-title="Move Column to Position 1..9" { spawn "~/.config/niri/bin/niri-win" "move" "1"; }
     Mod+Shift+2 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "2"; }
     Mod+Shift+3 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "3"; }
     Mod+Shift+4 hotkey-overlay-title=null { spawn "~/.config/niri/bin/niri-win" "move" "4"; }
