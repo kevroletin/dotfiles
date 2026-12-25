@@ -106,6 +106,19 @@ their order. Script: `bin/niri-layout`.
   are picked up.
 - The Solarized include (`~/.config/dotfiles/themes/niri.kdl`) is commented
   out at the end of `config.kdl`; `~` works in niri include paths.
+- DMS bar tone per theme style, set by theme-switcher on every switch:
+
+  | Style | Bar |
+  |---|---|
+  | `light` (9:00–17:00) | default background |
+  | `early-light` (6:00–9:00), `sunset-light` ("evening", 17:00–19:00), any other `<ext>-light` | muted background (`sch`) |
+  | `dark` (19:00–21:00) | slightly lighter, greyer background (`sch`) |
+  | `late-dark` (21:00–6:00) | default background, dimmed text and focused-window pill |
+
+  The background is `barConfigs[].surfaceColor` in DMS's `settings.json`;
+  the dimming is read by the niriTagsBar and niriWindowsBar plugins from
+  `~/.local/state/dms-bar/tone` (`dim` or `normal`). The mapping is the
+  `bar_tone` function in theme-switcher.
 
 ### Quake terminal
 

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import qs.Common
 import qs.Services
@@ -19,6 +20,18 @@ import qs.Modules.Plugins
 // apart from the workspace name.
 PluginComponent {
     id: root
+
+    // Bar tone set by ~/.config/dotfiles/theme-switcher: the file holds "dim"
+    // during late-night hours, anything else (or no file) means normal.
+    property bool dim: false
+    FileView {
+        path: Quickshell.env("HOME") + "/.local/state/dms-bar/tone"
+        watchChanges: true
+        printErrors: false
+        onLoaded: root.dim = text().trim() === "dim"
+        onLoadFailed: root.dim = false
+        onFileChanged: reload()
+    }
 
     // Current workspace of this bar's screen.
     readonly property var workspace: {
@@ -108,7 +121,9 @@ PluginComponent {
         readonly property bool current: win.is_focused
 
         readonly property real titleWidth: (vertical || !root.showTitles) ? 0 : Math.min(title.implicitWidth, root.titleWidthCap)
-        readonly property color ink: current ? (Theme.isLightColor(Theme.tertiary, 0.5) ? Qt.rgba(0.1, 0.1, 0.1, 1) : Qt.rgba(0.97, 0.97, 0.97, 1)) : Theme.onSecondaryContainer
+        // Dim: the focused pill is a faint tint of the accent with accent text,
+        // and other text is toned down.
+        readonly property color ink: root.dim ? (current ? Theme.withAlpha(Theme.tertiary, 0.9) : Theme.withAlpha(Theme.onSecondaryContainer, 0.7)) : current ? (Theme.isLightColor(Theme.tertiary, 0.5) ? Qt.rgba(0.1, 0.1, 0.1, 1) : Qt.rgba(0.97, 0.97, 0.97, 1)) : Theme.onSecondaryContainer
 
         implicitWidth: vertical ? root.widgetThickness : content.implicitWidth + Theme.spacingL
         implicitHeight: vertical ? Math.max(root.pillThickness, content.implicitHeight + Theme.spacingS) : root.widgetThickness
@@ -120,7 +135,7 @@ PluginComponent {
             style: BarMetrics.widgetStyle(root.barConfig)
             vertical: pill.vertical
             pressed: mouse.pressed
-            color: pill.current ? Theme.tertiary : mouse.containsMouse ? Qt.darker(Theme.secondaryContainer, 1.08) : Theme.secondaryContainer
+            color: pill.current ? (root.dim ? Theme.withAlpha(Theme.tertiary, 0.25) : Theme.tertiary) : mouse.containsMouse ? Qt.darker(Theme.secondaryContainer, 1.08) : Theme.secondaryContainer
         }
 
         Grid {

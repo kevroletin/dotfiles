@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Widgets
@@ -14,6 +15,18 @@ import qs.Modules.Plugins
 // ("pills" style with labels), so the widget looks like the built-in one.
 PluginComponent {
     id: root
+
+    // Bar tone set by ~/.config/dotfiles/theme-switcher: the file holds "dim"
+    // during late-night hours, anything else (or no file) means normal.
+    property bool dim: false
+    FileView {
+        path: Quickshell.env("HOME") + "/.local/state/dms-bar/tone"
+        watchChanges: true
+        printErrors: false
+        onLoaded: root.dim = text().trim() === "dim"
+        onLoadFailed: root.dim = false
+        onFileChanged: reload()
+    }
 
     // The current workspace of this bar's screen, as a one-item list.
     readonly property var tags: {
@@ -73,7 +86,7 @@ PluginComponent {
             text: pill.vertical ? root.label(pill.ws).charAt(0) : root.label(pill.ws)
             font.pixelSize: root.labelSize
             font.weight: Font.DemiBold
-            color: Theme.widgetTextColor
+            color: root.dim ? Theme.withAlpha(Theme.widgetTextColor, 0.7) : Theme.widgetTextColor
         }
 
         MouseArea {

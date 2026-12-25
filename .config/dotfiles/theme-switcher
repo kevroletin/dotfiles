@@ -73,6 +73,40 @@ def set_theme [style --wallpaper-style:string] {
   reload_niri
 }
 
+# DMS bar tone per theme style:
+#   light        default background
+#   early-light  muted background (any other "<ext>-light" too)
+#   dark         slightly lighter, greyer background
+#   late-dark    default background, dimmed text and focused-window pill
+# The background is barConfigs[].surfaceColor in DMS's settings.json, which
+# DMS picks up live ("default", or a palette role: "sc", "sch", "schh" are
+# surface containers, darker in light mode and lighter in dark mode, in that
+# order). Dimming is read by the niriTagsBar and niriWindowsBar plugins from
+# ~/.local/state/dms-bar/tone.
+def bar_tone [style: string, ext] {
+  if $style == light {
+    { surface: (if ($ext | is-empty) { "default" } else { "sch" }), dim: false }
+  } else if ($ext | is-empty) {
+    { surface: "sch", dim: false }
+  } else {
+    { surface: "default", dim: true }
+  }
+}
+
+def set_dms_bar_tone [tone: record] {
+  let tone_file = $"($env.HOME)/.local/state/dms-bar/tone"
+  mkdir ($tone_file | path dirname)
+  print $">> dms bar: surface ($tone.surface), dim ($tone.dim)"
+  (if $tone.dim { "dim" } else { "normal" }) | save -f $tone_file
+
+  let file = $"($env.HOME)/.config/dms/settings.json"
+  if not ($file | path exists) { return }
+  let settings = open $file
+  if ($settings.barConfigs | all { $in.surfaceColor? == $tone.surface }) { return }
+  # Written in place (same file), so DMS's file watcher sees the change.
+  $settings | update barConfigs { each { upsert surfaceColor $tone.surface } } | to json --indent 4 | save -f $file
+}
+
 # niri may miss changes to included files (themes/niri.kdl), so ask it to
 # re-read the config. Ignore failures, e.g. when not running under niri.
 def reload_niri [] {
@@ -160,6 +194,7 @@ def set_theme_ext [$ext_style --persist] {
       exit 1
     }
   set_theme $new_style --wallpaper-style $ext
+  set_dms_bar_tone (bar_tone $new_style $ext)
 
   info $"persist: ($persist)"
   info $"new_style: ($new_style)"
@@ -180,11 +215,15 @@ def "main set" [new_style] {
 
 def "main set-by-time" [] {
   let h = date now | format date "%H" | into int
+  # 6-9 early-light, 9-17 light, 17-19 evening (sunset-light), 19-21 dark,
+  # 21-6 late-dark
   let ext_style = if (6 <= $h and $h < 9) {
     "early-light"
-  } else if (9 <= $h and $h < 18) {
+  } else if (9 <= $h and $h < 17) {
     "light"
-  } else if (18 <= $h and $h < 20) {
+  } else if (17 <= $h and $h < 19) {
+    "sunset-light"
+  } else if (19 <= $h and $h < 21) {
     "dark"
   } else {
      "late-dark"

@@ -241,7 +241,7 @@ let keys = {
       D: [late-dark { || theme-switcher set late-dark }]
       l: [light { || theme-switcher set light }]
       L: [early-light { || theme-switcher set early-light }]
-      e: [evening { || theme-switcher set sunset-dark }]
+      e: [evening { || theme-switcher set sunset-light }]
       s: [auto { || theme-switcher set-by-time }]
       t: [toggle { || theme-switcher "toggle" }]
       w: [wallpaper { || theme-switcher "choose-wallpaper" }]
