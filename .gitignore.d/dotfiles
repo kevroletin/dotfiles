@@ -111,7 +111,6 @@
 !/.config/nushell/.direnv.nu
 !/.config/nushell/env.nu
 !/.config/nushell/mod
-!/.config/nushell/mod/nupm
 !/.config/nushell/README.md
 !/.config/nushell/.zoxide.nu
 !/.config/nvim
