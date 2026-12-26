@@ -39,15 +39,37 @@ PluginComponent {
         return (NiriService.allWorkspaces || []).find(ws => ws.is_active && (!output || ws.output === output)) ?? null;
     }
 
+    // Last focused tiled window per workspace id. Floating windows (such as
+    // the quake terminal) are listed right after it, so they appear next to
+    // the window you were on rather than at the end.
+    property var lastTiled: ({})
+    function noteFocus() {
+        const f = (NiriService.windows || []).find(w => w.is_focused);
+        if (f && !f.is_floating && root.lastTiled[f.workspace_id] !== f.id) {
+            const m = Object.assign({}, root.lastTiled);
+            m[f.workspace_id] = f.id;
+            root.lastTiled = m;
+        }
+    }
+    Connections {
+        target: NiriService
+        function onWindowsChanged() { root.noteFocus(); }
+    }
+    Component.onCompleted: noteFocus()
+
     readonly property var windows: {
         const ws = root.workspace;
         if (!ws)
             return [];
         const pos = w => w.layout?.pos_in_scrolling_layout ?? [0, 0];
-        return (NiriService.windows || [])
-            .filter(w => w.workspace_id === ws.id)
-            .slice()
-            .sort((a, b) => (a.is_floating - b.is_floating) || (pos(a)[0] - pos(b)[0]) || (pos(a)[1] - pos(b)[1]));
+        const all = (NiriService.windows || []).filter(w => w.workspace_id === ws.id);
+        const tiled = all.filter(w => !w.is_floating)
+            .sort((a, b) => (pos(a)[0] - pos(b)[0]) || (pos(a)[1] - pos(b)[1]));
+        const floating = all.filter(w => w.is_floating).sort((a, b) => a.id - b.id);
+        const at = tiled.findIndex(w => w.id === root.lastTiled[ws.id]);
+        if (at < 0)
+            return tiled.concat(floating);
+        return tiled.slice(0, at + 1).concat(floating, tiled.slice(at + 1));
     }
 
     // Same label size and pill thickness as niriTagsBar and DMS's switcher.

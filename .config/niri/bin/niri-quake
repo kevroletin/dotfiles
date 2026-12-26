@@ -1,8 +1,35 @@
 #!/bin/sh
+# Toggle the quake terminal (Alacritty, app id "quake"): show it on the
+# current workspace, or park it on the hidden "scratch" workspace.
+#
+# The window that had focus before the terminal appeared is remembered, and
+# focus goes back to it when the terminal is hidden or closed (otherwise niri
+# would pick another window).
+state="${XDG_STATE_HOME:-$HOME/.local/state}/niri-quake"
+self=$(readlink -f "$0")
+
+remember() { # the focused window, unless it is the terminal itself
+  mkdir -p "$state"
+  niri msg --json focused-window | jq -r 'select(. != null and .app_id != "quake") | .id' > "$state/prev.tmp"
+  [ -s "$state/prev.tmp" ] && mv "$state/prev.tmp" "$state/prev" || rm -f "$state/prev.tmp"
+}
+
+refocus() { # back to the remembered window, if it still exists
+  prev=$(cat "$state/prev" 2>/dev/null)
+  [ -n "$prev" ] && niri msg --json windows | jq -e --argjson id "$prev" 'any(.[]; .id == $id)' >/dev/null &&
+    niri msg action focus-window --id "$prev"
+}
+
+case "$1" in
+  refocus) refocus; exit ;;
+esac
+
 id=$(niri msg --json windows | jq -r '.[] | select(.app_id=="quake") | .id' | head -n1)
 
 if [ -z "$id" ]; then
-  alacritty --class quake &
+  remember
+  # When the shell exits, refocus before the window closes.
+  alacritty --class quake -e sh -c '"${SHELL:-sh}"; "$1" refocus' sh "$self" &
   exit
 fi
 
@@ -10,7 +37,9 @@ focused=$(niri msg --json focused-window | jq -r '.id // empty')
 
 if [ "$id" = "$focused" ]; then
   niri msg action move-window-to-workspace --window-id "$id" --focus false scratch
+  refocus
 else
+  remember
   ws=$(niri msg --json workspaces | jq -r '.[] | select(.is_focused) | .name // .idx')
   niri msg action move-window-to-workspace --window-id "$id" --focus false "$ws"
   niri msg action focus-window --id "$id"
