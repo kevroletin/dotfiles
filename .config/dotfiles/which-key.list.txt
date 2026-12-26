@@ -2,6 +2,7 @@ av	adjust > volume
 ao	adjust > opacity
 ab	adjust > brightness
 cc	configure/connect > wifi
+cl	configure/connect > login
 ce	configure/connect > earphones
 cE	configure/connect > disconnect earphones
 cws	configure/connect > wacom Tablet > small

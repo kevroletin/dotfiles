@@ -123,7 +123,6 @@ binds {
     Mod+Space hotkey-overlay-title="Which Key" { spawn-sh r#"rofi -input ~/.config/dotfiles/which-key.list.txt -drun-use-desktop-cache -dmenu -window-title 'Which key' -cycle -matching regex -selected-row -filter '^' -auto-select | nu --stdin ~/.config/dotfiles/which-key continue"#; }
 
     Mod+P hotkey-overlay-title="App Launcher (DMS)" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+D hotkey-overlay-title="App Launcher (fuzzel)" { spawn "fuzzel"; }
     Mod+T hotkey-overlay-title="Terminal" { spawn "alacritty"; }
     Mod+Shift+T hotkey-overlay-title="Spacer" { spawn "alacritty" "--class" "spacer" "-e" "sleep" "infinity"; }
 

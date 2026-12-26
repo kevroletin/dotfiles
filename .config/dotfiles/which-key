@@ -57,6 +57,32 @@ def ws_leptos_project [dir] {
   }
 }
 
+# Pick the desktop session GDM starts for the current user next time
+# (stored by AccountsService, like the gear menu on the login screen).
+def choose_login_session [] {
+  let user = $"/org/freedesktop/Accounts/User(^id -u | str trim)"
+  let iface = "org.freedesktop.Accounts.User"
+  let current = ^busctl get-property org.freedesktop.Accounts $user $iface Session
+    | parse 's "{name}"' | get 0?.name? | default ""
+  let sessions = [[dir type]; ["/usr/share/wayland-sessions" wayland] ["/usr/share/xsessions" x11]]
+    | each {|d| glob $"($d.dir)/*.desktop" | each {|f|
+        let title = open --raw $f | lines | where $it starts-with "Name=" | get 0? | default "" | str replace "Name=" ""
+        {id: ($f | path parse | get stem), type: $d.type, title: $title}
+      } }
+    | flatten
+  if ($sessions | is-empty) { return }
+  let choice = $sessions
+    | each {|s| $"($s.title) \(($s.type))(if $s.id == $current { '  [current]' } else { '' })" }
+    | to text
+    | rofi -dmenu -i -format i -p "login session"
+    | str trim
+  if ($choice | is-empty) { return }   # Escape pressed
+  let s = $sessions | get ($choice | into int)
+  ^busctl call org.freedesktop.Accounts $user $iface SetSession s $s.id
+  ^busctl call org.freedesktop.Accounts $user $iface SetSessionType s $s.type
+  notify-send $"Next login starts ($s.title)"
+}
+
 def list_workspaces  [] {
   let ws = nu ~/.local/share/dotfiles/workspaces.nu | from nuon
 
@@ -177,6 +203,7 @@ let keys = {
     group: "configure/connect"
     keys: {
       c: [wifi { || nmcli con up id "Xiaomi 15" }]
+      l: [login { || choose_login_session }]
       e: [earphones { || 
         notify-send "Connecting to earphnes"
         bluetoothctl connect 88:C9:E8:79:1F:10
