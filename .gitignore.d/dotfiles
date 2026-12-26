@@ -58,6 +58,9 @@
 !/.config/dotfiles/themes/.xmobarrc.template
 !/.config/dotfiles/which-key
 !/.config/dotfiles/which-key.list.txt
+!/.config/mimeapps.list
+!/.config/ghostty
+!/.config/ghostty/config
 !/.config/fontconfig
 !/.config/fontconfig/fonts.conf
 !/.config/gdb
@@ -187,6 +190,8 @@
 !/INSTALL.sh
 !/.local
 !/.local/share
+!/.local/share/applications
+!/.local/share/applications/nvim-ghostty.desktop
 !/.local/share/dotfiles
 !/.local/share/dotfiles/.gitkeep
 !/.local/share/dotfiles/kv

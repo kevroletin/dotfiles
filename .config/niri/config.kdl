@@ -325,20 +325,6 @@ window-rule {
     default-floating-position x=0 y=0 relative-to="bottom"
 }
 
-// ueberzugpp image previews (yazi etc.): undecorated floating overlays that
-// never take focus. niri has no per-window animation switch, so open/close
-// and movement animations still apply.
-window-rule {
-    match app-id="^ueberzugpp_"
-    open-floating true
-    open-focused false
-    focus-ring { off; }
-    border { off; }
-    shadow { off; }
-    geometry-corner-radius 0
-    clip-to-geometry false
-}
-
 // ---------- Small utilities: float in the middle of the screen ----------
 window-rule {
     match app-id=r#"^org\.gnome\.Calculator$"#

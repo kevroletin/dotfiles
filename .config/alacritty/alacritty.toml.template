@@ -42,9 +42,14 @@ bindings = [
 , { key = "Return" , mode = "Vi|~Search" , action = "ClearSelection" }
 , { key = "Return" , mode = "Vi|~Search" , action = "ToggleViMode" }
 
-# Copy all visible text
-# minus one line for vim's status bar, so that "xo | vim -" gives a nice
-# view of the captured terminal output with the latest line at the bottom
+# Escape leaves vi mode (and drops any selection)
+, { key = "Escape" , mode = "Vi|~Search" , action = "ClearSelection" }
+, { key = "Escape" , mode = "Vi|~Search" , action = "ToggleViMode" }
+
+# Open all visible text in nvim, in this terminal (like Ghostty's
+# Ctrl+Shift+Space): copy the screen minus one line (room for nvim's status
+# bar), then clear the prompt (Ctrl+U, bound in config.nu) and run
+# "wl-paste | nvim + -", which starts on the last line.
 , { key = "Space" , mods = "Control|Shift" , action = "ToggleViMode" }
 , { key = "Space" , mods = "Control|Shift" , action = "ScrollPageUp" }
 , { key = "Space" , mods = "Control|Shift" , action = "Down" }
@@ -54,4 +59,5 @@ bindings = [
 , { key = "Space" , mods = "Control|Shift" , action = "Copy" }
 , { key = "Space" , mods = "Control|Shift" , action = "ClearSelection" }
 , { key = "Space" , mods = "Control|Shift" , action = "ToggleViMode" }
+, { key = "Space" , mods = "Control|Shift" , chars = "\u0015wl-paste | nvim + -\r" }
 ]

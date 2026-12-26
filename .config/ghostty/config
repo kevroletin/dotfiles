@@ -1,0 +1,35 @@
+# Ghostty, set up to look like ~/.config/alacritty/alacritty.toml.template.
+# Reference: https://ghostty.org/docs/config/reference
+
+# Colours: theme-switcher writes adaptive_theme (Solarized light or dark,
+# converted from the Alacritty theme files) on every theme switch.
+config-file = adaptive_theme
+
+font-family = "UbuntuMono Nerd Font Propo"
+font-size = 22
+
+# Alacritty: padding = { x = 2, y = 2 }, dynamic_padding = true
+window-padding-x = 2
+window-padding-y = 2
+window-padding-balance = true
+
+# No title bar or tab bar (niri draws no decorations either).
+window-decoration = none
+gtk-titlebar = false
+resize-overlay = never
+
+# Alacritty: selection.save_to_clipboard, terminal.osc52 = "CopyPaste"
+copy-on-select = clipboard
+clipboard-read = allow
+clipboard-write = allow
+
+# Alacritty closes without asking.
+confirm-close-surface = false
+
+# Like Alacritty's Ctrl+Shift+Space "copy visible text": save the visible
+# screen to a temporary file and open it in nvim in this terminal, to copy
+# from there. Use it at a shell prompt: it clears typed input (Ctrl+U, bound in config.nu), types
+# "nvim + " (start on the last line), pastes the file path and presses Enter.
+keybind = ctrl+shift+space=text:\x15nvim\x20+\x20
+keybind = chain=write_screen_file:paste
+keybind = chain=text:\r
