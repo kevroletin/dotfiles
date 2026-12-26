@@ -20,3 +20,17 @@ overview widget, is quick to set again by dragging:
 `settings.json` in this folder (bar layout, widgets, gaps) is kept out of git
 too: DMS writes it with absolute home folder paths. Only this README and
 `plugins/niriTags/`, `plugins/niriTagsBar/` are tracked.
+
+## Settings on another machine
+
+`settings.json` and `plugin_settings.json` stay out of git (home paths, the
+paired phone's ID, constant rewrites). Tracked, portable copies sit next to
+them, with the home folder written as `@HOME@`:
+
+- `./sync-settings save` copies the live settings into
+  `settings.template.json` and `plugin_settings.template.json`. Run it after
+  changing DMS settings, then commit.
+- `./sync-settings apply` writes the templates over the live settings (the old
+  files go to the trash). Run it once on a new machine or account, then restart
+  DMS (`systemctl --user restart dms`).
+

@@ -1,0 +1,51 @@
+#!/usr/bin/env nu
+# Keeps portable copies of DMS's settings in the dotfiles repo.
+#
+# DMS's own settings.json and plugin_settings.json are not tracked: they hold
+# this machine's home path and device IDs, and DMS rewrites them constantly.
+# The *.template.json files next to them are tracked instead:
+#   save   live settings -> templates (run after changing DMS settings here)
+#   apply  templates -> live settings (run on a new machine or account)
+
+const placeholder = "@HOME@"
+
+def dms_dir [] { $env.HOME | path join ".config/dms" }
+
+# Plugin settings minus per-device values (KDE Connect's paired phone).
+def portable_plugin_settings [] {
+  let s = $in
+  if "dankKDEConnect" in $s {
+    $s | update dankKDEConnect { reject -o selectedDeviceId preferredDeviceId }
+  } else { $s }
+}
+
+def main [] { help main }
+
+# Copy the live DMS settings into the tracked templates.
+def "main save" [] {
+  let d = dms_dir
+  open --raw ($d | path join "settings.json")
+    | str replace --all $env.HOME $placeholder
+    # ~/.config/DankMaterialShell is only a local link to ~/.config/dms
+    | str replace --all "/.config/DankMaterialShell/" "/.config/dms/"
+    | from json | to json --indent 2
+    | save -f ($d | path join "settings.template.json")
+  open ($d | path join "plugin_settings.json")
+    | portable_plugin_settings | to json --indent 2
+    | save -f ($d | path join "plugin_settings.template.json")
+  print $"Saved templates in ($d)"
+}
+
+# Write the templates over the live DMS settings (old ones go to the trash).
+def "main apply" [] {
+  let d = dms_dir
+  for name in [settings plugin_settings] {
+    let template = $d | path join $"($name).template.json"
+    let live = $d | path join $"($name).json"
+    if not ($template | path exists) { error make {msg: $"missing ($template)"} }
+    if ($live | path exists) { ^gio trash $live }
+    open --raw $template | str replace --all $placeholder $env.HOME | save -f $live
+    print $"Wrote ($live)"
+  }
+  print "Restart DMS (log out and back in, or: systemctl --user restart dms) to load them."
+}

@@ -23,6 +23,11 @@
 !/.config/Code/User/settings.json
 !/.config/dms
 !/.config/dms/README.md
+!/.config/dms/sync-settings
+!/.config/dms/settings.template.json
+!/.config/dms/plugin_settings.template.json
+!/.config/dms/themes
+!/.config/dms/themes/solarized.json
 !/.config/dms/plugins
 !/.config/dms/plugins/niriTags
 !/.config/dms/plugins/niriTags/plugin.json
