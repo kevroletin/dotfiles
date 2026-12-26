@@ -10,6 +10,8 @@ debug {
 }
 
 spawn-at-startup "~/.config/dotfiles/theme-switcher" "set-by-time"
+// Declared workspaces start with "scratch" focused; land on "main" instead.
+spawn-at-startup "niri" "msg" "action" "focus-workspace" "main"
 // Night light. Coordinates come from ~/.profile.d/location.sh (not in git).
 spawn-sh-at-startup r#". ~/.profile.d/location.sh && exec wlsunset -l "$LOCATION_LAT" -L "$LOCATION_LON" -t 4000 -T 6500"#
 
@@ -321,6 +323,20 @@ window-rule {
     default-column-width { proportion 1.0; }
     default-window-height { proportion 0.45; }
     default-floating-position x=0 y=0 relative-to="bottom"
+}
+
+// ueberzugpp image previews (yazi etc.): undecorated floating overlays that
+// never take focus. niri has no per-window animation switch, so open/close
+// and movement animations still apply.
+window-rule {
+    match app-id="^ueberzugpp_"
+    open-floating true
+    open-focused false
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+    geometry-corner-radius 0
+    clip-to-geometry false
 }
 
 // ---------- Small utilities: float in the middle of the screen ----------

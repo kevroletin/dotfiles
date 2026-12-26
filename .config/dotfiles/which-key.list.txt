@@ -24,6 +24,7 @@ se	style > evening
 ss	style > auto
 st	style > toggle
 sw	style > wallpaper
+sR	style > remove
 so1	style > opacity > preset 1
 so2	style > opacity > preset 2
 so3	style > opacity > preset 3

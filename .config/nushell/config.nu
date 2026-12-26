@@ -49,7 +49,10 @@ $env.config.use_kitty_protocol = true
 
 def --env y [...args] {
   let tmp = (mktemp -t "yazi-cwd.XXXXXX")
-  ^yazi ...$args --cwd-file $tmp
+  # Yazi only picks ueberzugpp on sway/hyprland/wayfire. Fake WAYFIRE_SOCKET on
+  # niri; ueberzugpp checks NIRI_SOCKET first, so it still uses its niri backend.
+  let img_env = if ("NIRI_SOCKET" in $env) { {WAYFIRE_SOCKET: "niri"} } else { {} }
+  with-env $img_env { ^yazi ...$args --cwd-file $tmp }
   let cwd = (open $tmp)
   if $cwd != $env.PWD and ($cwd | path exists) {
     cd $cwd

@@ -245,6 +245,8 @@ let keys = {
       s: [auto { || theme-switcher set-by-time }]
       t: [toggle { || theme-switcher "toggle" }]
       w: [wallpaper { || theme-switcher "choose-wallpaper" }]
+      # trash the current wallpaper and switch to the next one
+      R: [remove { || theme-switcher "remove-wallpaper" }]
       o: {
         group: opacity
         keys: {

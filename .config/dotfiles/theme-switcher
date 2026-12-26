@@ -260,6 +260,26 @@ def "main choose-wallpaper" [] {
   )
 }
 
+# Move the current wallpaper to the trash and switch DMS to the next one.
+# Switches first so DMS never points at a missing file; keeps the file if
+# there is no other wallpaper to switch to.
+def "main remove-wallpaper" [] {
+  let current = dms ipc call wallpaper get | str trim
+  if not ($current | path exists) {
+    notify-send "Wallpaper not removed" $"File not found: ($current)"
+    return
+  }
+  dms ipc call wallpaper next | ignore
+  let next = dms ipc call wallpaper get | str trim
+  if $next == $current {
+    notify-send "Wallpaper not removed" "There is no other wallpaper to switch to."
+    return
+  }
+  print $">> gio trash ($current)"
+  ^gio trash $current
+  notify-send "Wallpaper moved to trash" ($current | path basename)
+}
+
 def main [] {
   system_theme
 }
